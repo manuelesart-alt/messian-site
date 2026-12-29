@@ -10,18 +10,39 @@ const WIDE = [
 const TALL = [
   { u: 470, v: 180, d: 14000, ax: .5, ay: .5, h: 360, lit: .14, show: 1 },
   { u: 194, v: 300, d: 547, ax: .5, ay: .8, h: 356, tz: 110, lit: .14, show: 1 },
-  { u: 246, v: 270, d: 520, ax: .5, ay: .74, h: 214, tz: -40, lit: .14, show: 1 },
+  { u: 246, v: 270, d: 520, ax: .5, ay: .79, h: 238, tz: -40, lit: .14, show: 1 },
   { u: 548, v: 118, d: 3200, ax: .5, ay: .4, h: 218, lit: 1.08, show: 1 },
 ];
 const KEYS = ['u', 'v', 'ax', 'ay', 'h', 'tx', 'ty', 'tz', 'lit', 'show'];
 const ease = (x) => x * x * x * (x * (x * 6 - 15) + 10);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
+/** Место в рассказе: целое число, когда шаг стоит посередине экрана. */
+function place(root, steps) {
+  if (steps.length < 2) return 0;
+  const r = root.getBoundingClientRect(), end = r.height - innerHeight, y = clamp(-r.top, 0, end);
+  const stops = steps.map((s, i) => {
+    if (!i || i === steps.length - 1) return i && end;
+    const b = s.getBoundingClientRect(); return b.top - r.top + (b.height - innerHeight) / 2;
+  });
+  const i = Math.max(0, stops.findLastIndex((x, k) => x <= y && k < steps.length - 1));
+  return i + clamp((y - stops[i]) / (stops[i + 1] - stops[i]) || 0);
+}
+
+/** Слова видны, пока камера рядом, и гаснут, когда она уходит дальше. */
+function speak(steps, p) {
+  steps.forEach((s, i) => {
+    const last = i && i === steps.length - 1;
+    s.firstElementChild.style.opacity = clamp(last ? (p - i + .2) / .14 : (.44 - Math.abs(p - i)) / .18);
+  });
+}
+
 /** Без WebGL: под заголовком тот же первый кадр, а с началом рассказа вся сцена с героями. */
 function flat(root, steps) {
   const first = root.querySelector('img'), scene = first.cloneNode();
   scene.className = 'whole'; scene.src = root.dataset.flat; first.after(scene);
-  if (steps[1]) new IntersectionObserver(([e]) => scene.classList.toggle('on', e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: '0px 0px -45% 0px' }).observe(steps[1]);
+  const tell = () => { const p = place(root, steps); speak(steps, p); scene.classList.toggle('on', p > .45); };
+  addEventListener('scroll', tell, { passive: true }); addEventListener('resize', tell); tell();
 }
 
 export async function journey(root) {
@@ -34,8 +55,8 @@ export async function journey(root) {
   const born = performance.now() / 1000; // камера трогается с места, где стоит неподвижный кадр
   let raf = 0, last = 0, moved = 0, slow = 0, seen = true;
   const target = () => {
-    const shots = hub.aspect > 1.05 ? WIDE : TALL, r = root.getBoundingClientRect();
-    const p = clamp(-r.top / (r.height - innerHeight) || 0) * (steps.length - 1);
+    const shots = hub.aspect > 1.05 ? WIDE : TALL, p = place(root, steps);
+    speak(steps, p);
     const i = Math.max(0, Math.min(Math.floor(p), steps.length - 2)), f = p - i;
     const k = calm ? Math.round(f) : ease(clamp((f - .18) / .64)); // между переходами камера стоит
     const a = shots[Math.min(i, shots.length - 1)], b = shots[Math.min(i + 1, shots.length - 1)], out = {};

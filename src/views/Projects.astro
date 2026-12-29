@@ -11,7 +11,7 @@ const names = { film: t.films, game: t.games, music: t.music };
 const tabs = [['', t.everything], ...Object.keys(KINDS).map((k) => [k, names[k]])];
 const rows = await Promise.all([
   ...works.map((w) => ({ kind: w.kind, slug: w.slug, title: w.title, role: w.role, year: w.year, art: () => artwork(w), href: link(lang, `projects/${w.slug}/`) })),
-  { kind: 'game', slug: 'my-game', title: game.title, role: game.facts[0]?.text, tag: t.myGame, art: () => '/public/game/scene-1280.webp', own: true, href: link(lang, 'game/') },
+  { kind: 'game', slug: 'my-game', title: game.title, role: game.facts[0]?.text, tag: t.myGame, art: () => '/public/game/still.webp', own: true, href: link(lang, 'game/') },
 ].filter((r) => !kind || r.kind === kind).map(async (r) => {
   const img = await r.art();
   return { ...r, pic: await picture(img, r.own ? [480, 960] : [160, 320, 480], 74), light: await glow(img), tone: await tone(img) };
