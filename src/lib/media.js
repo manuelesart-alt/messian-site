@@ -24,14 +24,15 @@ async function get(url, type) {
   } catch { return null; }
 }
 const sources = {
-  youtube: (p) => p.id && [`https://i.ytimg.com/vi/${p.id}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${p.id}/hqdefault.jpg`],
+  // для окна нужен чистый кадр из середины видео, для плеера обложка, которую выбрал автор
+  youtube: (p, scene) => p.id && [scene && `https://i.ytimg.com/vi/${p.id}/maxres2.jpg`, `https://i.ytimg.com/vi/${p.id}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${p.id}/hqdefault.jpg`],
   drive: (p) => [`https://drive.google.com/thumbnail?id=${p.id}&sz=w1920`],
   vimeo: async (p) => [(await get(`https://vimeo.com/api/oembed.json?width=1920&url=${encodeURIComponent(p.href)}`, 'application/json'))?.thumbnail_url],
 };
-async function take(player) {
-  const name = `${player.kind}-${player.id}`, path = join(CACHE, `${name}.jpg`);
+async function take(player, scene) {
+  const name = `${player.kind}-${player.id}${scene && player.kind === 'youtube' ? '-scene' : ''}`, path = join(CACHE, `${name}.jpg`);
   if (existsSync(path)) return `thumb:${name}`;
-  for (const url of (await sources[player.kind](player)) || []) {
+  for (const url of (await sources[player.kind](player, scene)) || []) {
     const buf = url && (await get(url, 'image/'));
     if (!buf) continue;
     try {
@@ -48,21 +49,23 @@ async function take(player) {
   return '';
 }
 /** Кадр из видео по ссылке. Скачивается один раз при сборке; нет сети или картинки: пустая строка. */
-export function thumb(player) {
+export function thumb(player, scene = false) {
   if (!player || !sources[player.kind]) return '';
-  if (!asked.has(player.src)) asked.set(player.src, take(player));
-  return asked.get(player.src);
+  const id = `${player.src} ${scene}`;
+  if (!asked.has(id)) asked.set(id, take(player, scene));
+  return asked.get(id);
 }
 
 const fileOf = (path) => (String(path).startsWith('thumb:') ? join(CACHE, `${path.slice(6)}.jpg`) : join(process.cwd(), key(path)));
 
 const exists = (path) => path && !/^https?:/.test(path) && existsSync(fileOf(path));
 
-/** Картинка работы: своя, а если её нет, кадр из видео. Во весь экран маленькая своя картинка не годится. */
+/** Картинка работы: своя, а если её нет, кадр из видео. Во весь экран нужна широкая: маленькая вертикальная не годится. */
 export async function artwork(work, wide = false) {
   const own = local(work.cover) ? work.cover : '';
-  if (wide && own && local(own).width < 1000) return (await thumb(work.player)) || own;
-  return own || thumb(work.player);
+  if (wide && local(work.wide)) return work.wide;
+  if (wide && own && local(own).width < 1000) return (await thumb(work.player, true)) || own;
+  return own || thumb(work.player, true);
 }
 
 /** Картинка для ссылки в мессенджерах: окно работы горит в темноте. */

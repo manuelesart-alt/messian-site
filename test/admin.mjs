@@ -18,6 +18,7 @@ import YAML from 'yaml';
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), LANGS = ['ru', 'en'], BASE = '/messian-site/';
 const config = YAML.parse(await readFile(join(ROOT, '.pages.yml'), 'utf8'));
 const sections = config.content.flatMap((c) => c.items ?? [c]);
+const lead = JSON.parse(await readFile(join(ROOT, 'src/content/site.json'), 'utf8')).feature;
 const section = (name) => sections.find((c) => c.name === name);
 const temp = await mkdtemp(join(tmpdir(), 'messian-'));
 after(() => rm(temp, { recursive: true, force: true }));
@@ -72,8 +73,10 @@ async function change(work, fields, value, at, log) {
     if (f.type === 'object') { out[f.name] = await Promise.all([...(out[f.name] ?? []), {}].map((item, i) => change(work, f.fields, item, `${where}[${i}]`, log))); continue; }
     if (f.type === 'image' || f.type === 'file') {
       const audio = f.options.media === 'audio', name = `${hex()}.${audio ? 'mp3' : 'jpg'}`, media = config.media.find((m) => m.name === f.options.media);
-      await work.write(`${media.input}/${name}`, audio ? Buffer.from('ID3') : await sharp({ create: { width: 900, height: 1400, channels: 3, background: { r: n % 256, g: 60 + (n >> 8), b: 90 } } }).jpeg().toBuffer());
-      out[f.name] = `${media.output}/${name}`; note(audio ? 'audio' : 'image', name.split('.')[0]); continue;
+      await work.write(`${media.input}/${name}`, audio ? Buffer.from('ID3') : await sharp({ create: { width: 900, height: 1400, channels: 3, background: { r: (n * 67) % 256, g: (n * 29) % 256, b: 90 } } }).jpeg().toBuffer());
+      out[f.name] = `${media.output}/${name}`;
+      if (f.name !== 'wide' || at === `${lead}.json`) note(audio ? 'audio' : 'image', name.split('.')[0]); // широкая картинка видна только у главной работы
+      continue;
     }
     if (['boolean', 'select', 'number', 'reference'].includes(f.type)) continue; // у них своя проверка ниже
     if (f.type === 'date') { out[f.name] = `20${10 + (n % 15)}-03-07`; note('date', out[f.name]); continue; }

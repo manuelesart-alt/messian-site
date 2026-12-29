@@ -19,5 +19,7 @@
   "body": {
     "ru": "",
     "en": ""
-  }
+  },
+  "cover": "/src/media/argent-dawn.jpg",
+  "wide": "/src/media/argent-dawn-wide.jpg"
 }
