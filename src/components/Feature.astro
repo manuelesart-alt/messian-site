@@ -11,7 +11,7 @@ const title = pick(work?.title, lang), still = work && (await picture(await artw
 {work && <section id="feature" class="lead section">
   <h2 class="name" style={`--n:${Math.max(11, title.length)}`}>{title}</h2>
   <div class="sky" data-player>
-    {still && <img src={still.src} srcset={still.srcset} sizes="100vw" alt="" loading="lazy" decoding="async" />}
+    {still && <img src={still.src} srcset={still.srcset} sizes="100vw" width={still.width} height={still.height} alt="" loading="lazy" decoding="async" />}
     <canvas data-strings aria-hidden="true"></canvas>
     {work.player?.src && <a class="note" {...playAttrs(work.player, title)}><Fragment set:html={GEM} /><span class="vh">{t.play} {title}</span></a>}
     <div class="slot" data-slot></div>
