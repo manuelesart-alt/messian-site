@@ -21,9 +21,10 @@ export async function journey(root) {
   const canvas = root.querySelector('canvas'), steps = [...root.querySelectorAll('[data-step]')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let hub;
-  try { hub = await createHub(canvas, { base: root.dataset.base }); } catch (e) { console.warn(e); root.classList.add('flat'); return; }
+  try { hub = await createHub(canvas, { base: root.dataset.base }); } catch (e) { console.warn(e); root.classList.add('flat'); root.querySelector('img').src = root.dataset.flat; return; }
 
   const now = {}, aim = { x: 0, y: 0 }, soft = { x: 0, y: 0 };
+  const born = performance.now() / 1000; // камера трогается с места, где стоит неподвижный кадр
   let raf = 0, last = 0, moved = 0, slow = 0, seen = true;
   const target = () => {
     const shots = hub.aspect > 1.05 ? WIDE : TALL, r = root.getBoundingClientRect();
@@ -42,7 +43,7 @@ export async function journey(root) {
     soft.x += (aim.x - soft.x) * .06; soft.y += (aim.y - soft.y) * .06;
     const sway = calm ? 0 : 1;
     Object.assign(hub.cam, now, {
-      tx: now.tx + (soft.x * 26 + Math.sin(time * .21) * 9) * sway, ty: now.ty + (soft.y * -8 + Math.sin(time * .17) * 2) * sway,
+      tx: now.tx + (soft.x * 26 + Math.sin((time - born) * .21) * 9) * sway, ty: now.ty + (soft.y * -8 + Math.sin((time - born) * .17) * 2) * sway,
     });
     hub.castle.material.uniforms.lit.value = now.lit;
     for (const h of Object.values(hub.heroes)) h.material.uniforms.show.value = clamp((now.show - .12) * 3.2);

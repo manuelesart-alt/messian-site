@@ -9,9 +9,9 @@ const demos = (game.demos ?? []).map((d) => ({ ...d, player: embed(d.url) })).fi
 const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 }, { name: t.guide, src: 'game/guide.webp', w: 123, h: 254 }];
 ---
 <Base lang={lang} path="game/" title={pick(game.title, lang)} description={`${pick(game.title, lang)}. ${pick(game.tagline, lang)}`} image={asset('og-game.jpg')}>
-  <section class="tale" data-journey data-base={asset('game/')}>
+  <section class="tale" data-journey data-base={asset('game/')} data-flat={asset('game/scene-1280.webp')}>
     <div class="screen" aria-hidden="true">
-      <img src={asset('game/scene-1280.webp')} alt="" fetchpriority="high" />
+      <img src={asset('game/first.webp')} alt="" fetchpriority="high" />
       <canvas></canvas>
     </div>
     <div class="steps">
@@ -64,9 +64,15 @@ const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 
   .tale { display: grid; background: #060d16; }
   .tale > * { grid-area: 1 / 1; min-width: 0; }
   .steps { overflow-x: clip; }
-  .screen { position: sticky; top: 0; align-self: start; height: 100vh; height: 100lvh; overflow: hidden; }
+  .screen { position: sticky; top: 0; align-self: start; height: 100vh; height: 100lvh; overflow: hidden; container-type: size; }
   .screen > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .screen img { object-fit: cover; object-position: 74% 30%; }
+  /* неподвижный кадр стоит ровно там же, где первый кадр камеры из journey.js, поэтому живая сцена проступает без скачка */
+  .screen img { object-fit: cover; object-position: max(100cqw - 177.78cqh, 50cqw - 130.56cqh) 0; }
+  @media (min-aspect-ratio: 21 / 20) {
+    .screen img { max-width: none; inset: -1.49cqh auto auto min(0px, max(100cqw - 271.2cqh, 66cqw - 199.15cqh)); width: max(271.2cqh, 100cqw); height: max(152.55cqh, 56.25cqw); object-position: 0 0; }
+  }
+  /* без WebGL остаётся вся картинка целиком */
+  .flat .screen img { inset: 0; width: 100%; height: 100%; object-position: 22% 100%; }
   .screen canvas { opacity: 0; transition: opacity .9s; }
   .ready .screen canvas { opacity: 1; }
   .screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(4 9 16 / .5), transparent 22%, transparent 72%, rgb(4 9 16 / .55)); }
