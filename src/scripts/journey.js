@@ -17,19 +17,26 @@ const KEYS = ['u', 'v', 'ax', 'ay', 'h', 'tx', 'ty', 'tz', 'lit', 'show'];
 const ease = (x) => x * x * x * (x * (x * 6 - 15) + 10);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
+/** Без WebGL: под заголовком тот же первый кадр, а с началом рассказа вся сцена с героями. */
+function flat(root, steps) {
+  const first = root.querySelector('img'), scene = first.cloneNode();
+  scene.className = 'whole'; scene.src = root.dataset.flat; first.after(scene);
+  if (steps[1]) new IntersectionObserver(([e]) => scene.classList.toggle('on', e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: '0px 0px -45% 0px' }).observe(steps[1]);
+}
+
 export async function journey(root) {
   const canvas = root.querySelector('canvas'), steps = [...root.querySelectorAll('[data-step]')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let hub;
-  try { hub = await createHub(canvas, { base: root.dataset.base }); } catch (e) { console.warn(e); root.classList.add('flat'); root.querySelector('img').src = root.dataset.flat; return; }
+  try { hub = await createHub(canvas, { base: root.dataset.base }); } catch (e) { console.warn(e); flat(root, steps); return; }
 
   const now = {}, aim = { x: 0, y: 0 }, soft = { x: 0, y: 0 };
   const born = performance.now() / 1000; // камера трогается с места, где стоит неподвижный кадр
   let raf = 0, last = 0, moved = 0, slow = 0, seen = true;
   const target = () => {
     const shots = hub.aspect > 1.05 ? WIDE : TALL, r = root.getBoundingClientRect();
-    const p = clamp(-r.top / (r.height - innerHeight)) * (steps.length - 1);
-    const i = Math.min(Math.floor(p), steps.length - 2), f = p - i;
+    const p = clamp(-r.top / (r.height - innerHeight) || 0) * (steps.length - 1);
+    const i = Math.max(0, Math.min(Math.floor(p), steps.length - 2)), f = p - i;
     const k = calm ? Math.round(f) : ease(clamp((f - .18) / .64)); // между переходами камера стоит
     const a = shots[Math.min(i, shots.length - 1)], b = shots[Math.min(i + 1, shots.length - 1)], out = {};
     for (const q of KEYS) out[q] = (a[q] ?? 0) + ((b[q] ?? 0) - (a[q] ?? 0)) * k;
