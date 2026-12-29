@@ -1,0 +1,26 @@
+{
+  "title": {
+    "ru": "Stray",
+    "en": "Stray"
+  },
+  "kind": "game",
+  "order": 3,
+  "home": true,
+  "year": "2024",
+  "role": {
+    "ru": "Аранжировщик, оркестровщик, продюсер записи",
+    "en": "Arranger, orchestrator, recording producer"
+  },
+  "summary": {
+    "ru": "Музыка первой сцены игры, переложенная для оркестра. Записана на Мосфильме.",
+    "en": "Music from the opening of the game, arranged for orchestra and recorded at Mosfilm."
+  },
+  "video": "https://drive.google.com/file/d/1hTm99ANjS6IfY-gP_j7CFjTZcM1t4pdd/view",
+  "vertical": true,
+  "poster": "/src/media/stray.jpg",
+  "focus": "64% 0%",
+  "body": {
+    "ru": "<p>Независимая некоммерческая аранжировка, не часть официального саундтрека.</p>",
+    "en": "<p>An independent, non-commercial arrangement. Not part of the official soundtrack.</p>"
+  }
+}

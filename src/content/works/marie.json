@@ -1,0 +1,25 @@
+{
+  "title": {
+    "ru": "Мария",
+    "en": "Marie"
+  },
+  "kind": "film",
+  "order": 5,
+  "home": true,
+  "year": "2022",
+  "role": {
+    "ru": "Композитор, саунд-дизайн, диалоги, сведение",
+    "en": "Composer, sound design, dialogue, mix"
+  },
+  "summary": {
+    "ru": "Короткометражный фильм, США. Режиссёр Морис Зингман.",
+    "en": "A short film, USA. Directed by Moris Zingman."
+  },
+  "video": "https://drive.google.com/file/d/1PhVm4E4H2iOJmIPjcHSesOMo3lF7RtNQ/view",
+  "poster": "/src/media/marie.jpg",
+  "focus": "40% 20%",
+  "body": {
+    "ru": "",
+    "en": ""
+  }
+}

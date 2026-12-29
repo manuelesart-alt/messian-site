@@ -1,0 +1,57 @@
+{
+  "title": {
+    "ru": "Пиксельный 2D-платформер",
+    "en": "A pixel-art 2D platformer"
+  },
+  "tagline": {
+    "ru": "Экспериментальный авторский проект, в разработке.",
+    "en": "An experimental project of my own, in development."
+  },
+  "scenes": [
+    {
+      "ru": "Ночное побережье, костёр, вдали силуэт замка. Отсюда рыцарь отправляется в путь и сюда же возвращается после каждой победы.",
+      "en": "A shore at night, a fire, the outline of a castle far off. The knight sets out from here and returns here after every victory."
+    },
+    {
+      "ru": "У костра его ждёт проводница. Она ведёт через пролог, учит основам и рассказывает, какие уровни пройти, чтобы добыть ключ.",
+      "en": "A guide waits for him by the fire. She leads him through the prologue, teaches the basics and tells him which levels to clear to win the key."
+    },
+    {
+      "ru": "Каждый ключ открывает дорогу дальше.",
+      "en": "Every key opens the road ahead."
+    }
+  ],
+  "facts": [
+    {
+      "title": {
+        "ru": "Моя роль",
+        "en": "My role"
+      },
+      "text": {
+        "ru": "Идея, гейм-дизайн, визуал, анимация, музыка и звук.",
+        "en": "Concept, game design, visuals, animation, music and sound."
+      }
+    },
+    {
+      "title": {
+        "ru": "Визуал",
+        "en": "Visuals"
+      },
+      "text": {
+        "ru": "Godot, Blender, Flux, Wan, попиксельная доработка.",
+        "en": "Godot, Blender, Flux, Wan, finished by hand pixel by pixel."
+      }
+    },
+    {
+      "title": {
+        "ru": "Звук",
+        "en": "Sound"
+      },
+      "text": {
+        "ru": "Wwise (middleware), Ableton Live, Reaper.",
+        "en": "Wwise (middleware), Ableton Live, Reaper."
+      }
+    }
+  ],
+  "demos": []
+}

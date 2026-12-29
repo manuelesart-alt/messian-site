@@ -1,0 +1,30 @@
+---
+import Arch from './Arch.astro';
+import { articles } from '../lib/content.js';
+import { ui, link } from '../lib/i18n.js';
+const { lang, path = '', home = false } = Astro.props;
+const t = ui(lang), other = lang === 'ru' ? 'en' : 'ru';
+const items = [['projects/', t.work], ...(articles.length ? [['articles/', t.articles]] : []), ['about/', t.about]];
+---
+<header class:list={['top', { home }]}>
+  <a class="mark" href={link(lang)} aria-label={`Messian. ${t.home}`} aria-current={home ? 'page' : undefined}><Arch size="2.6rem" /></a>
+  <nav aria-label={t.menu}>
+    {items.map(([to, name]) => <a href={link(lang, to)} aria-current={path.startsWith(to) ? 'page' : undefined}>{name}</a>)}
+    <a href="#contact">{t.contact}</a>
+  </nav>
+  <a class="lang" href={link(other, path)} hreflang={other} lang={other} aria-label={t.otherLang} data-lang={other}>{other.toUpperCase()}</a>
+</header>
+<style>
+  .top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.4rem); padding: clamp(.75rem, 2vw, 1.6rem) var(--gutter); }
+  .mark { display: flex; margin-right: auto; color: var(--white); padding: .2rem; }
+  nav { display: flex; gap: clamp(1rem, 2.4vw, 2.4rem); }
+  nav a, .lang { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--silver); text-decoration: none; }
+  nav a[aria-current] { color: var(--white); text-decoration: underline; }
+  .lang { color: var(--stone); padding-inline: .3rem; margin-right: -.3rem; }
+  nav a:hover, .lang:hover { color: var(--white); }
+  /* На главной логотип и так во весь экран */
+  .home .mark { display: none; }
+  .home nav { margin-right: auto; }
+  @media (min-width: 48rem) { .home nav { margin-right: 0; margin-left: auto; } }
+  @media (max-width: 24rem) { .top, nav { gap: .85rem; } nav a, .lang { font-size: 1rem; } }
+</style>

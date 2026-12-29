@@ -1,0 +1,29 @@
+---
+import Arch from './Arch.astro';
+import { site } from '../lib/content.js';
+import { ui, link } from '../lib/i18n.js';
+const { lang } = Astro.props;
+const t = ui(lang);
+const [name, host] = site.email.split('@');
+---
+<footer id="contact" class="section">
+  <div class="wrap">
+    <h2>{t.contact}</h2>
+    <a class="mail display" href={`mailto:${site.email}`}>{name}<wbr />@{host}</a>
+    <ul class="soc">
+      {site.socials.map((s) => <li><a class="more" href={s.url} rel="me noopener" target="_blank"><i class="gem"></i><span>{s.name}</span></a></li>)}
+    </ul>
+  </div>
+  <div class="end">
+    <a href={link(lang)} aria-label={t.home}><Arch size="4.5rem" /></a>
+    <p>© {new Date().getFullYear()} Messian</p>
+  </div>
+</footer>
+<style>
+  .mail { display: block; width: fit-content; max-width: 100%; margin-top: 1.6rem; font-size: clamp(2.5rem, 9.2vw, 8.4rem); line-height: 1.04; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 96% / 0 1px no-repeat; transition: background-size .9s var(--ease); overflow-wrap: anywhere; }
+  .mail:hover { background-size: 100% 1px; }
+  .soc { display: flex; flex-wrap: wrap; gap: .4rem 2.4rem; margin-top: 2rem; }
+  .end { display: grid; justify-items: center; gap: 1.2rem; padding: clamp(5rem, 12vw, 9rem) var(--gutter) 2.5rem; color: var(--stone); font-size: .95rem; }
+  .end a { color: #3b3b40; transition: color .6s; }
+  .end a:hover { color: var(--white); }
+</style>
