@@ -7,9 +7,9 @@
  * камеры появляется настоящий параллакс.
  */
 import {
-  BufferAttribute, BufferGeometry, Color, CustomBlending, LinearFilter, LinearSRGBColorSpace,
+  BufferAttribute, BufferGeometry, Color, CustomBlending, DataTexture, LinearFilter, LinearSRGBColorSpace,
   Mesh, NoColorSpace, OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, Points, Scene,
-  ShaderMaterial, TextureLoader, Vector2, WebGLRenderer,
+  RedFormat, ShaderMaterial, TextureLoader, Vector2, WebGLRenderer,
 } from 'three';
 
 const W = 640, H = 360;   // размер исходной сцены в её пикселях
@@ -61,12 +61,17 @@ const FRAG = {
     gl_FragColor = vec4(c.rgb, 1.);
   }`,
   castle: HEAD + /* glsl */`
-  uniform float lit;
+  uniform float lit; uniform sampler2D win;
+  float lamp(vec2 q){ float s = texture2D(win, (floor(q) + .5)/cell).r; return step(.002, s)*smoothstep(s, s + .06, lit); }
   void main(){
     vec2 h = hub(); vec4 c = fat(map, h - org); vec2 ip = floor(h);
-    float w = smoothstep(.02, .10, c.r - c.b*.9);
-    float on = .55 + .45*step(.25, hash(ip + floor(t*.8 + hash(ip)*5.)));
-    c.rgb = mix(c.rgb, vec3(1., .55, .22)*c.a, w*lit*on);
+    // окна: у каждого свой порог, поэтому замок загорается постепенно
+    vec2 q = h - org, w0 = max(fwidth(q), 1e-4), s0 = floor(q + .5); vec2 g = s0 + clamp((q - s0)/w0, -.5, .5);
+    vec2 f = fract(g - .5), b = floor(g - .5) + .5;
+    float on1 = mix(mix(lamp(b), lamp(b + vec2(1, 0)), f.x), mix(lamp(b + vec2(0, 1)), lamp(b + vec2(1, 1)), f.x), f.y);
+    float halo = 0.; for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) halo += lamp(floor(q) + vec2(x, y))/(1.5 + float(x*x + y*y));
+    vec3 warm = vec3(1., .62, .26)*(.86 + .14*hash(floor(q/2.) + floor(t*3.)));
+    c.rgb = mix(c.rgb, warm*c.a, on1) + vec3(.34, .15, .04)*halo*.30*c.a;
     gl_FragColor = c;
   }`,
   sea: HEAD + /* glsl */`
@@ -85,7 +90,7 @@ const FRAG = {
   }`,
   plain: HEAD + /* glsl */`void main(){ gl_FragColor = fat(map, hub() - org); }`,
   hero: HEAD + /* glsl */`
-  uniform sampler2D nmap; uniform float flip, dens, breathe; uniform vec2 light; uniform float lightK, amb;
+  uniform sampler2D nmap; uniform float flip, dens, breathe, show; uniform vec2 light; uniform float lightK, amb;
   void main(){
     vec2 h = hub(); vec2 p = (h - org)*dens;
     // дыхание: верх фигуры опускается на долю пикселя
@@ -100,7 +105,7 @@ const FRAG = {
     f = floor(f*flick*12. + .5)/12.;
     float mo = max(dot(n, normalize(vec3(.62, .62, .25))), 0.); mo = floor(mo*9. + .5)/9.;
     vec3 lit = vec3(.33, .39, .50)*amb + vec3(1.20, .62, .28)*f*1.7 + vec3(.30, .42, .58)*mo*amb;
-    gl_FragColor = vec4(c.rgb*lit, c.a);
+    gl_FragColor = vec4(c.rgb*lit, c.a)*show;
   }`,
   shadow: HEAD + /* glsl */`
   uniform vec2 at; uniform float dir;
@@ -111,6 +116,20 @@ const FRAG = {
     gl_FragColor = vec4(0., 0., .01, 1.)*a*.62;
   }`,
 };
+
+/* окна замка: x, y в пикселях слоя */
+const WINDOWS = [
+  [126, 58], [127, 74], [133, 46], [134, 60], [97, 72], [98, 86], [96, 104], [104, 88], [107, 100], [113, 76], [113, 92], [84, 112], [84, 122], [92, 118],
+  [65, 116], [71, 118], [77, 114], [99, 112], [99, 123], [106, 114], [120, 78], [145, 77], [152, 77], [159, 76], [121, 90], [139, 87], [145, 87], [150, 87], [156, 87],
+  [168, 80], [165, 95], [168, 95], [120, 102], [127, 102], [136, 99], [143, 99], [150, 99], [157, 99], [172, 92], [118, 114], [124, 114], [140, 113], [147, 113], [151, 113],
+  [157, 113], [166, 113], [174, 116], [182, 110], [119, 124], [127, 122], [144, 122], [151, 122], [159, 122], [170, 124], [178, 124], [190, 120], [209, 122],
+];
+function lamps(w, h) {
+  const a = new Uint8Array(w * h), n = WINDOWS.length;
+  // порядок вперемешку, но одинаковый при каждом открытии
+  WINDOWS.forEach(([x, y], i) => { const k = 12 + Math.round((((i * 37) % n) / n) * 225); a[y * w + x] = k; if ((x * 7 + y) % 3) a[(y + 1) * w + x] = k; });
+  const t = new DataTexture(a, w, h, RedFormat); t.unpackAlignment = 1; t.needsUpdate = true; return t;
+}
 
 /* ---------- геометрия слоя ---------- */
 function sheet(u0, u1, vs, depth) {
@@ -128,7 +147,7 @@ function sheet(u0, u1, vs, depth) {
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 
 /* ---------- сцена ---------- */
-export async function createHub(canvas, { base = '/game/', onProgress } = {}) {
+export async function createHub(canvas, { base = '/game/' } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = LinearSRGBColorSpace; // цвета рисунка идут как есть
   renderer.setClearColor(new Color(0x02060c), 1);
@@ -137,15 +156,15 @@ export async function createHub(canvas, { base = '/game/', onProgress } = {}) {
   camera.matrixAutoUpdate = true;
 
   const loader = new TextureLoader();
-  const names = ['sky', 'castle', 'water', 'near', 'leaves', 'fire', 'knight', 'knight-n', 'guide', 'guide-n'];
-  let done = 0;
-  const tex = Object.fromEntries(await Promise.all(names.map(async (n) => {
+  const load = async (n) => {
     const x = await loader.loadAsync(`${base}${n}.webp`);
     x.flipY = false; x.premultiplyAlpha = !n.endsWith('-n'); x.colorSpace = NoColorSpace;
     x.minFilter = x.magFilter = LinearFilter; x.generateMipmaps = false;
-    onProgress?.(++done / names.length);
-    return [n, x];
-  })));
+    return x;
+  };
+  // первый кадр собирается из лёгких слоёв, тяжёлая анимация воды и листвы приходит следом
+  const names = ['sky', 'castle', 'water-1', 'near', 'leaves-1', 'fire', 'knight', 'knight-n', 'guide', 'guide-n'];
+  const tex = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await load(n)])));
 
   const shared = { t: { value: 0 }, flick: { value: 1 } };
   const layers = [];
@@ -166,10 +185,17 @@ export async function createHub(canvas, { base = '/game/', onProgress } = {}) {
   }
   const at = (d) => () => d;
   layer('sky', 'sky', sheet(-60, W + 60, [-30, 216], at(FAR)), { opaque: true });
-  const castle = layer('castle', 'castle', sheet(424, W + 40, [28, 211], at(3200)), { org: [424, 28], extra: { lit: { value: 0.25 } } });
-  const water = layer('sea', 'water', sheet(-40, W + 40, [210, 211, 212, 213, 214, 216, 218, 221, ...range(225, 313, 22)], sea), { org: [0, 210], cell: [640, 104], opaque: true });
+  const castle = layer('castle', 'castle', sheet(424, W + 40, [28, 211], at(3200)), { org: [424, 28], extra: { lit: { value: 0.12 }, win: { value: lamps(216, 183) } } });
+  const water = layer('sea', 'water-1', sheet(-40, W + 40, [210, 211, 212, 213, 214, 216, 218, 221, ...range(225, 313, 22)], sea), { org: [0, 210], cell: [640, 104], opaque: true });
   layer('near', 'near', sheet(-30, W + 30, [-20, VB, ...range(VB + 2, 372, 24)], ground));
-  const leaves = layer('plain', 'leaves', sheet(0, 224, [0, 186], at(D0)), { cell: [224, 186] });
+  const leaves = layer('plain', 'leaves-1', sheet(0, 224, [0, 186], at(D0)), { cell: [224, 186] });
+
+  const alive = new Set();
+  const swap = async (m, n) => {
+    const x = await load(n), u = m.material.uniforms;
+    renderer.initTexture(x); u.map.value.dispose(); u.map.value = x; u.size.value.set(x.image.width, x.image.height); alive.add(m);
+  };
+  const moving = () => Promise.all([swap(water, 'water'), swap(leaves, 'leaves')]);
 
   // герои: спрайты 252 px, в сцене вдвое мельче пикселя фона, как в игре 1280×720
   const SP = { knight: [81, 256], guide: [123, 254] };
@@ -180,7 +206,7 @@ export async function createHub(canvas, { base = '/game/', onProgress } = {}) {
     const ox = u - w / dens / 2, oy = v - h / dens + 1;
     heroes[name] = layer('hero', name, sheet(ox, ox + w / dens, [oy, oy + h / dens], at(d)), {
       org: [ox, oy], extra: {
-        nmap: { value: tex[`${name}-n`] }, flip: { value: flip }, dens: { value: dens }, breathe: { value: 0 },
+        nmap: { value: tex[`${name}-n`] }, flip: { value: flip }, dens: { value: dens }, breathe: { value: 0 }, show: { value: 1 },
         light: { value: new Vector2(192, 284) }, lightK: { value: 1 }, amb: { value: 1 },
       },
     });
@@ -220,10 +246,10 @@ export async function createHub(canvas, { base = '/game/', onProgress } = {}) {
 
   /* ---------- камера ---------- */
   const cam = { u: 320, v: 180, d: D0, ax: 0.5, ay: 0.5, h: 340, tx: 0, ty: 0, tz: 0 };
-  let vw = 1, vh = 1, dpr = 1;
+  let vw = 1, vh = 1, dpr = 1, budget = 3.8e6; // предел пикселей за кадр
   function resize() {
     vw = canvas.clientWidth || 1; vh = canvas.clientHeight || 1;
-    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.8e6 / (vw * vh)));
+    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (vw * vh)));
     renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
   }
   const proj = (u, v, d, c) => [320 + (F * (((u - 320) * d) / F - c.tx)) / (d + c.tz), V0 - (F * (((V0 - v) * d) / F - c.ty)) / (d + c.tz)];
@@ -246,8 +272,10 @@ export async function createHub(canvas, { base = '/game/', onProgress } = {}) {
   const setFrame = (m, k, cols) => m.material.uniforms.frame.value.set(k % cols, Math.floor(k / cols));
   function tick(time) {
     const k = Math.floor(time * 8);
-    const s = k % 80; setFrame(water, s <= 40 ? s : 80 - s, 3);
-    setFrame(leaves, k % 40, 8); setFrame(fire, k % 20, 5);
+    const s = k % 80;
+    if (alive.has(water)) setFrame(water, s <= 40 ? s : 80 - s, 3);
+    if (alive.has(leaves)) setFrame(leaves, k % 40, 8);
+    setFrame(fire, k % 20, 5);
     const q = Math.floor(time * 10);
     const r = Math.sin(q * 12.9898) * 43758.5453, n = r - Math.floor(r);
     shared.flick.value = 0.82 + 0.12 * Math.sin(q * 0.9) + 0.14 * (n - 0.5) * 2;
@@ -257,5 +285,6 @@ export async function createHub(canvas, { base = '/game/', onProgress } = {}) {
   }
   function render(time) { tick(time); const win = place(cam); renderer.render(scene, camera); return win; }
   resize();
-  return { cam, render, resize, heroes, castle, proj, ground, renderer, dispose: () => renderer.dispose(), get aspect() { return vw / vh; } };
+  const lighter = () => { budget = Math.max(6e5, budget * .6); resize(); };
+  return { cam, render, resize, lighter, moving, heroes, castle, scene, proj, ground, renderer, dispose: () => renderer.dispose(), get aspect() { return vw / vh; } };
 }

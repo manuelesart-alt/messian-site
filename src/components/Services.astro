@@ -1,0 +1,26 @@
+---
+import { site } from '../lib/content.js';
+import { ui, typo } from '../lib/i18n.js';
+const { lang } = Astro.props;
+const t = ui(lang);
+---
+<section class="section">
+  <div class="wrap">
+    <h2>{t.services}</h2>
+    <ul>
+      {site.services.map((s) => (
+        <li><h3 set:html={typo(s.title, lang)} /><p set:html={typo(s.text, lang)} /></li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  ul { display: grid; gap: 2.6rem clamp(1.6rem, 3vw, 3rem); margin-top: 3rem; }
+  /* Столбы с ромбом у основания, как в знаке */
+  li { position: relative; padding: 0 0 1.6rem 1.7rem; }
+  li::before { content: ''; position: absolute; left: .32rem; top: .3rem; bottom: .8rem; width: 1px; background: linear-gradient(transparent, rgb(255 255 255 / .55) 30%); }
+  li::after { content: ''; position: absolute; left: 0; bottom: 0; width: .65rem; aspect-ratio: 41 / 67; background: var(--white); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  p { margin-top: .9rem; max-width: 26rem; }
+  @media (min-width: 40rem) { ul { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 72rem) { ul { grid-template-columns: repeat(4, 1fr); } li { min-height: 17rem; } }
+</style>

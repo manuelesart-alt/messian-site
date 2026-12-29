@@ -1,0 +1,33 @@
+---
+import { about } from '../lib/content.js';
+import { picture } from '../lib/media.js';
+import { ui, typo, link } from '../lib/i18n.js';
+const { lang } = Astro.props;
+const t = ui(lang);
+const pic = await picture(about.portrait, [480, 800, 1200], 78);
+---
+<section class="about section">
+  <div class="wrap">
+    {pic && <div class="photo"><img src={pic.src} srcset={pic.srcset} sizes="(min-width: 60rem) 44vw, 100vw" width={pic.width} height={pic.height} alt={lang === 'ru' ? 'Портрет Артура Мессиана' : 'Portrait of Arthur Messian'} loading="lazy" decoding="async" /></div>}
+    <div class="text">
+      <h2>{t.about}</h2>
+      <p set:html={typo(about.intro, lang)} />
+      <a class="more" href={link(lang, 'about/')}><span>{t.aboutMore}</span><i class="gem"></i></a>
+    </div>
+  </div>
+</section>
+<style>
+  .about { overflow-x: clip; }
+  .wrap { display: grid; }
+  .photo { margin-inline: calc(-1 * var(--gutter)); aspect-ratio: 9 / 10; overflow: hidden; mix-blend-mode: lighten; mask-image: linear-gradient(transparent, #000 16%, #000 70%, transparent); }
+  img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; transform: scale(1.32); transform-origin: 26% 46%; filter: grayscale(1) contrast(1.04); }
+  .text { position: relative; margin-top: -4.5rem; }
+  p { margin: 1.4rem 0 1.2rem; font-size: 1.2rem; max-width: 30rem; }
+  @media (min-width: 60rem) {
+    .wrap { grid-template-columns: 2fr 3fr; align-items: end; }
+    .text { grid-column: 1; grid-row: 1; margin: 0 0 9rem; z-index: 1; }
+    /* снимок уходит за правый край, слева он и так почти чёрный */
+    .photo { grid-column: 2; grid-row: 1; margin: 0; width: calc(100% + max(var(--gutter), 50vw - var(--wide) / 2)); height: min(54rem, 96svh); aspect-ratio: auto; mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent), linear-gradient(90deg, transparent, #000 26%); mask-composite: intersect; }
+    img { object-position: 50% 52%; transform: none; }
+  }
+</style>

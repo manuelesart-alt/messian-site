@@ -46,7 +46,7 @@ void main(){
   float star = exp(-length(vec2(p.x*1.25 - L.x*.2, p.y + 196.))/50.)*.45;
   float v = sh*.62 + star + g*sky*(1. - under) + rf*.50*under;
   v = 1. - exp(-v*dawn*1.55);
-  vec3 col = mix(vec3(.036, .036, .040), vec3(.925, .940, .965), v);
+  vec3 col = mix(vec3(.043, .043, .047), vec3(.925, .940, .965), v);
   col += (grain - .5)*.026;
   gl_FragColor = vec4(col, 1.);
 }`;

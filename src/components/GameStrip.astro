@@ -1,0 +1,39 @@
+---
+import { game } from '../lib/content.js';
+import { ui, typo, link, asset } from '../lib/i18n.js';
+const { lang } = Astro.props;
+const t = ui(lang);
+---
+<section class="game section">
+  <a class="view" href={link(lang, 'game/')} tabindex="-1" aria-hidden="true">
+    <span class="scene">
+      <img src={asset('game/scene-1280.webp')} srcset={`${asset('game/scene-1280.webp')} 1280w, ${asset('game/scene-1920.webp')} 1920w`} sizes="(min-width: 60rem) 100vw, 1000px" width="1920" height="1080" alt="" loading="lazy" decoding="async" />
+      <i class="fire" style={`background-image:url(${asset('game/fire.webp')})`}></i>
+    </span>
+  </a>
+  <div class="wrap text">
+    <h2>{t.myGame}</h2>
+    <div>
+      <p set:html={`${typo(game.title, lang)}. ${typo(game.tagline, lang)}`} />
+      <a class="btn" href={link(lang, 'game/')}><i class="gem"></i>{t.gameOpen}</a>
+    </div>
+  </div>
+</section>
+<style>
+  .view { position: relative; display: block; overflow: clip; height: min(140vw, 88svh); }
+  .view::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--ink), transparent 16%, transparent 76%, rgb(11 11 12 / .55) 92%, var(--ink)); }
+  /* Сцена 640×360 «пикселей игры»: огонь стоит на своём месте при любом размере */
+  .scene { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 16 / 9; transform: translateX(-31%); }
+  .scene img { width: 100%; height: 100%; max-width: none; }
+  .fire { position: absolute; left: 21.5625%; top: 64.4444%; width: 16.875%; height: 26.6667%; background-size: 500% 400%; image-rendering: pixelated; animation: fx .625s steps(5, jump-none) infinite, fy 2.5s steps(4, jump-none) infinite; }
+  @keyframes fx { from { background-position-x: 0; } to { background-position-x: 100%; } }
+  @keyframes fy { from { background-position-y: 0; } to { background-position-y: 100%; } }
+  .text { position: relative; display: grid; gap: 1.4rem; margin-top: -1.2rem; }
+  .text p { max-width: 27rem; margin-bottom: 1.6rem; }
+  @media (min-width: 60rem) {
+    .view { height: min(56.25vw, 100svh); }
+    .scene { width: 100%; height: auto; left: 0; transform: none; top: auto; bottom: 0; }
+    .text { grid-template-columns: 1fr auto; align-items: end; margin-top: -1.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fire { animation: none; } }
+</style>

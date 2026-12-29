@@ -18,7 +18,7 @@
   "video": "https://drive.google.com/file/d/1hTm99ANjS6IfY-gP_j7CFjTZcM1t4pdd/view",
   "vertical": true,
   "poster": "/src/media/stray.jpg",
-  "focus": "64% 0%",
+  "cover": "/src/media/covers/stray.jpg",
   "body": {
     "ru": "<p>Независимая некоммерческая аранжировка, не часть официального саундтрека.</p>",
     "en": "<p>An independent, non-commercial arrangement. Not part of the official soundtrack.</p>"

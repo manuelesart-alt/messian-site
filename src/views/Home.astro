@@ -1,8 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import ArgentDawn from '../components/ArgentDawn.astro';
+import Arcade from '../components/Arcade.astro';
+import GameStrip from '../components/GameStrip.astro';
+import Tracks from '../components/Tracks.astro';
+import Services from '../components/Services.astro';
+import AboutTeaser from '../components/AboutTeaser.astro';
 const { lang } = Astro.props;
 ---
 <Base lang={lang} home>
   <Hero lang={lang} />
+  <ArgentDawn lang={lang} />
+  <Arcade lang={lang} />
+  <GameStrip lang={lang} />
+  <Tracks lang={lang} />
+  <Services lang={lang} />
+  <AboutTeaser lang={lang} />
 </Base>
+<script>
+  import { players } from '../scripts/player.js';
+  players();
+</script>

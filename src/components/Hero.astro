@@ -1,7 +1,7 @@
 ---
 import Window from './Window.astro';
 import { site } from '../lib/content.js';
-import { ui, pick } from '../lib/i18n.js';
+import { ui, typo } from '../lib/i18n.js';
 const { lang } = Astro.props;
 const t = ui(lang);
 ---
@@ -9,8 +9,8 @@ const t = ui(lang);
   <canvas aria-hidden="true"></canvas>
   <div class="stage"><Window /></div>
   <div class="who">
-    <h1>{pick(site.role, lang)}</h1>
-    <p>{pick(site.lead, lang)}</p>
+    <h1 set:html={typo(site.role, lang)} />
+    <p set:html={typo(site.lead, lang)} />
   </div>
   <div class="go">
     <a class="btn" href="#argent-dawn"><i class="gem"></i>{t.listen}</a>

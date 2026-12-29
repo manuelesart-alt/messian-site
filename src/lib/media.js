@@ -23,6 +23,14 @@ export async function picture(path, widths = [480, 800, 1200], quality = 76) {
   };
 }
 
+/** Насколько осветлить или притушить чёрно-белую версию, чтобы все обложки были одного тона. */
+export async function tone(path, target = 58) {
+  const file = join(process.cwd(), key(path));
+  if (!path || !existsSync(file)) return 1;
+  const { channels } = await sharp(file).greyscale().stats();
+  return +Math.min(2.4, Math.max(.55, target / Math.max(channels[0].mean, 8))).toFixed(2);
+}
+
 /** Крошечная размытая копия: из неё получается цветной отсвет на полу. */
 export async function glow(path) {
   const file = join(process.cwd(), key(path));

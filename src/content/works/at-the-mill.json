@@ -17,7 +17,7 @@
   },
   "video": "https://drive.google.com/file/d/1AdUkvdEESH69n8SPTRkzsZF4Fm0FZVbt/view",
   "poster": "/src/media/at-the-mill.jpg",
-  "focus": "55% 60%",
+  "cover": "/src/media/covers/at-the-mill.jpg",
   "body": {
     "ru": "<p>Звук делала команда из двух человек.</p>",
     "en": "<p>The sound was made by a team of two.</p>"

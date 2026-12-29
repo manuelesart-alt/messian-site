@@ -17,13 +17,7 @@
   },
   "video": "https://drive.google.com/file/d/1Sl-79jnJjJJj5XViuNa_4719q6V6yVcu/view",
   "poster": "/src/media/el-topo.jpg",
-  "crop": {
-    "x": 4,
-    "y": 3,
-    "w": 92,
-    "h": 57
-  },
-  "focus": "50% 50%",
+  "cover": "/src/media/covers/el-topo.jpg",
   "body": {
     "ru": "<p>Независимая некоммерческая работа.</p>",
     "en": "<p>An independent, non-commercial project.</p>"

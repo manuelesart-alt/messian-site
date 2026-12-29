@@ -1,0 +1,57 @@
+---
+import { works } from '../lib/content.js';
+import { picture } from '../lib/media.js';
+import { ui, pick, typo } from '../lib/i18n.js';
+const { lang } = Astro.props;
+const t = ui(lang);
+const work = works.find((w) => w.slug === 'argent-dawn') ?? works[0];
+const title = pick(work.title, lang), still = await picture(work.poster, [800, 1400, 2200], 72);
+---
+<section id="argent-dawn" class="lead section">
+  <h2 class="name">{title}</h2>
+  <div class="sky" data-player>
+    {still && <img src={still.src} srcset={still.srcset} sizes="100vw" alt="" loading="lazy" decoding="async" />}
+    <canvas data-strings aria-hidden="true"></canvas>
+    <a class="note" href={work.player?.href} data-play data-kind={work.player?.kind} data-src={work.player?.src} data-title={title} target="_blank" rel="noopener">
+      <svg viewBox="0 0 82 134" aria-hidden="true"><path class="face" d="M41 0 82 67 41 134 0 67Z" /><path class="tri" d="M33 51 54 67 33 83Z" /></svg>
+      <span class="vh">{t.play} {title}</span>
+    </a>
+    <div class="slot" data-slot></div>
+  </div>
+  <div class="wrap info">
+    <p class="sum" set:html={typo(work.summary, lang)} />
+    <dl>
+      <div><dt>{t.role}</dt><dd set:html={typo(work.role, lang)} /></div>
+      <div><dt>{t.year}</dt><dd>{work.year}</dd></div>
+    </dl>
+  </div>
+</section>
+<script>
+  import { strings } from '../scripts/strings.js';
+  strings(document.querySelector('[data-strings]'));
+</script>
+<style>
+  .lead { text-align: center; scroll-margin-top: calc(var(--gap) * -.55); }
+  /* Рассвет поднимается из-за линии горизонта и освещает буквы снизу */
+  .name { position: relative; z-index: 1; font-size: clamp(4.4rem, 19.6vw, 21rem); line-height: .86; font-weight: 300; padding-bottom: .25em; margin-bottom: -.292em; color: transparent; background: linear-gradient(#48484c 10%, #a9aaae 46%, #fff 71%, #fff 74%, #8e8f94); background-clip: text; -webkit-background-clip: text; pointer-events: none; }
+  .sky { position: relative; display: grid; place-items: center; height: clamp(17rem, 46vw, 34rem); overflow: clip; touch-action: pan-y;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75) 30% 70%, transparent) top / 100% 1px no-repeat, radial-gradient(58% 80% at 50% 0, rgb(236 239 246 / .56), rgb(170 173 182 / .2) 45%, transparent 100%); }
+  .sky > * { grid-area: 1 / 1; }
+  .sky img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08) brightness(.82); mask-image: linear-gradient(transparent, #000 26%, #000 70%, transparent); }
+  canvas { width: 100%; height: 100%; }
+  .note { display: block; position: relative; padding: 1.5rem; }
+  .note svg { width: auto; height: clamp(7rem, 13vw, 10rem); overflow: visible; transition: transform .7s var(--ease); }
+  .face { fill: var(--white); }
+  .tri { fill: var(--ink); }
+  .note:hover svg { transform: scale(1.09); }
+  .slot { display: none; }
+  .sky.on { height: auto; aspect-ratio: 16 / 9; width: min(100%, 78rem, 84svh * 16 / 9); margin-inline: auto; background: #000; }
+  .sky.on .slot { display: block; width: 100%; height: 100%; }
+  .sky.on .slot :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .sky.on :is(canvas, .note, img) { display: none; }
+  .info { display: grid; gap: 1.6rem; margin-top: 2.2rem; }
+  .sum { max-width: 34rem; margin-inline: auto; font-size: 1.2rem; }
+  dl { display: flex; justify-content: center; gap: 2.8rem; }
+  dt { color: var(--stone); font-size: .95rem; }
+  dd { color: var(--white); }
+</style>
