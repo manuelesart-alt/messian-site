@@ -41,6 +41,7 @@ async function take(player) {
       const cut = url.includes('hqdefault') ? sharp(buf).extract({ left: 0, top: Math.round((height - width * 9 / 16) / 2), width, height: Math.round(width * 9 / 16) }) : sharp(buf);
       mkdirSync(CACHE, { recursive: true });
       await writeFile(path, await cut.jpeg({ quality: 92 }).toBuffer());
+      console.log(`[картинки] кадр из видео: ${name}, ${width}×${height}`);
       return `thumb:${name}`;
     } catch { /* следующая */ }
   }
