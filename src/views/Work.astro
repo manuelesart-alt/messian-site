@@ -78,8 +78,8 @@ const next = works.length > 1 ? works[(at + 1) % works.length] : null, nextImg =
   .prose { margin-top: 2.6rem; }
   @media (min-width: 60rem) {
     .stage { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-    .window { width: min(30rem, 34vw, 74svh / 1.72); margin: .6rem 0 7rem .8rem; position: sticky; top: 3rem; }
-    .text { min-height: calc(min(30rem, 34vw, 74svh / 1.72) * 1.72); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; }
+    .window { width: clamp(11rem, (100svh - 14rem) / 1.72, min(30rem, 34vw)); margin: .6rem 0 7rem .8rem; position: sticky; top: 3rem; }
+    .text { min-height: calc(clamp(11rem, (100svh - 14rem) / 1.72, min(30rem, 34vw)) * 1.72); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; }
     .stage.on:not(.tall) { grid-template-columns: minmax(0, 1fr); }
     .stage.on.tall .slot { width: calc(84svh * 9 / 16); }
     .stage.on.tall .text { min-height: 84svh; }
