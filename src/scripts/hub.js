@@ -86,7 +86,18 @@ const FRAG = {
     float d = distance(vec2(h.x, h.y*1.5), vec2(FIRE.x, 312.*1.5));
     float k = floor((flick*smoothstep(260., 30., d))*5. + bayer(h))/5.;
     c.rgb *= 1. + warm*(k*.55 - .18);
-    gl_FragColor = c;
+    float down = floor(smoothstep(336., 384., h.y)*9. + bayer(h))/9.; // ниже рисунка берег тонет в темноте
+    gl_FragColor = vec4(mix(c.rgb, vec3(.008, .024, .047)*c.a, down), c.a);
+  }`,
+  /* окно проводницы: само окно и тёплый свет вокруг него */
+  her: HEAD + /* glsl */`
+  void main(){
+    vec2 q = hub() - org; vec4 c = fat(map, q);
+    vec2 g = floor(q) + .5, o = max(abs(g - cell*.5) - cell*.5, 0.);
+    float halo = exp(-length(o)/3.)*.46 + exp(-length(o)/9.)*.12;
+    halo = floor(halo*40. + bayer(q))/40.*flick*smoothstep(40., 26., length(o));
+    float inside = step(0., q.x)*step(0., q.y)*step(q.x, cell.x)*step(q.y, cell.y)*c.a;
+    gl_FragColor = vec4(mix(vec3(1., .46, .13)*halo, c.rgb*(.55 + .5*flick), inside), inside);
   }`,
   plain: HEAD + /* glsl */`void main(){ gl_FragColor = fat(map, hub() - org); }`,
   hero: HEAD + /* glsl */`
@@ -119,7 +130,7 @@ const FRAG = {
 
 /* окна замка: x, y в пикселях слоя */
 const WINDOWS = [
-  [126, 58], [127, 74], [133, 46], [134, 60], [97, 72], [98, 86], [96, 104], [104, 88], [107, 100], [113, 76], [113, 92], [84, 112], [84, 122], [92, 118],
+  [127, 74], [133, 46], [134, 60], [97, 72], [98, 86], [96, 104], [104, 88], [107, 100], [113, 76], [113, 92], [84, 112], [84, 122], [92, 118],
   [65, 116], [71, 118], [77, 114], [99, 112], [99, 123], [106, 114], [120, 78], [145, 77], [152, 77], [159, 76], [121, 90], [139, 87], [145, 87], [150, 87], [156, 87],
   [168, 80], [165, 95], [168, 95], [120, 102], [127, 102], [136, 99], [143, 99], [150, 99], [157, 99], [172, 92], [118, 114], [124, 114], [140, 113], [147, 113], [151, 113],
   [157, 113], [166, 113], [174, 116], [182, 110], [119, 124], [127, 122], [144, 122], [151, 122], [159, 122], [170, 124], [178, 124], [190, 120], [209, 122],
@@ -129,6 +140,15 @@ function lamps(w, h) {
   // порядок вперемешку, но одинаковый при каждом открытии
   WINDOWS.forEach(([x, y], i) => { const k = 12 + Math.round((((i * 37) % n) / n) * 225); a[y * w + x] = k; if ((x * 7 + y) % 3) a[(y + 1) * w + x] = k; });
   const t = new DataTexture(a, w, h, RedFormat); t.unpackAlignment = 1; t.needsUpdate = true; return t;
+}
+
+/* Окно проводницы в главной башне: на свету видна её тень */
+const HER = { u: 424 + 124, v: 28 + 58, d: 3200, w: 5, h: 9 };
+function lancet() {
+  const ink = { o: [255, 190, 96], y: [255, 226, 158], k: [24, 11, 12], b: [52, 17, 20], '.': [0, 0, 0, 0] };
+  const rows = ['..o..', '.oyo.', 'oyyyo', 'oyyyo', 'oykyo', 'oykyo', 'okkko', 'okbko', 'obbbo'];
+  const t = new DataTexture(new Uint8Array(rows.flatMap((r) => [...r].flatMap((c) => (ink[c].length > 3 ? ink[c] : [...ink[c], 255])))), HER.w, HER.h);
+  t.minFilter = t.magFilter = LinearFilter; t.needsUpdate = true; return t;
 }
 
 /* ---------- геометрия слоя ---------- */
@@ -163,7 +183,7 @@ export async function createHub(canvas, { base = '/game/' } = {}) {
     return x;
   };
   // первый кадр собирается из лёгких слоёв, тяжёлая анимация воды и листвы приходит следом
-  const names = ['sky', 'castle', 'water-1', 'near', 'leaves-1', 'fire', 'knight', 'knight-n', 'guide', 'guide-n'];
+  const names = ['sky', 'castle', 'water-1', 'near', 'leaves-1', 'fire', 'knight', 'knight-n'];
   const tex = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await load(n)])));
 
   const shared = { t: { value: 0 }, flick: { value: 1 } };
@@ -185,9 +205,11 @@ export async function createHub(canvas, { base = '/game/' } = {}) {
   }
   const at = (d) => () => d;
   layer('sky', 'sky', sheet(-60, W + 60, [-30, 216], at(FAR)), { opaque: true });
-  const castle = layer('castle', 'castle', sheet(424, W + 40, [28, 211], at(3200)), { org: [424, 28], extra: { lit: { value: 0.12 }, win: { value: lamps(216, 183) } } });
+  const castle = layer('castle', 'castle', sheet(424, W + 40, [28, 211], at(3200)), { org: [424, 28], extra: { lit: { value: 0 }, win: { value: lamps(216, 183) } } });
+  tex.her = lancet();
+  layer('her', 'her', sheet(HER.u - 40, HER.u + 45, [HER.v - 40, HER.v + 49], at(HER.d)), { org: [HER.u, HER.v] });
   const water = layer('sea', 'water-1', sheet(-40, W + 40, [210, 211, 212, 213, 214, 216, 218, 221, ...range(225, 313, 22)], sea), { org: [0, 210], cell: [640, 104], opaque: true });
-  layer('near', 'near', sheet(-30, W + 30, [-20, VB, ...range(VB + 2, 372, 24)], ground));
+  layer('near', 'near', sheet(-30, W + 30, [-20, VB, ...range(VB + 2, 372, 24), 420, 560], ground));
   const leaves = layer('plain', 'leaves-1', sheet(0, 224, [0, 186], at(D0)), { cell: [224, 186] });
 
   const alive = new Set();
@@ -197,8 +219,8 @@ export async function createHub(canvas, { base = '/game/' } = {}) {
   };
   const moving = () => Promise.all([swap(water, 'water'), swap(leaves, 'leaves')]);
 
-  // герои: спрайты 252 px, в сцене вдвое мельче пикселя фона, как в игре 1280×720
-  const SP = { knight: [81, 256], guide: [123, 254] };
+  // рыцарь: спрайт 252 px, в сцене вдвое мельче пикселя фона, как в игре 1280×720
+  const SP = { knight: [81, 256] };
   const heroes = {};
   function hero(name, u, v, flip, away) {
     const [w, h] = SP[name], dens = 2, d = ground(v);
@@ -213,7 +235,6 @@ export async function createHub(canvas, { base = '/game/' } = {}) {
   }
   hero('knight', 126, 328, 0, -1);
   const fire = layer('plain', 'fire', sheet(138, 246, [232, 328], at(ground(318))), { org: [138, 232], cell: [108, 96] });
-  hero('guide', 261, 330, 0, 1);
 
   /* искры */
   const N = 46, seed = new Float32Array(N * 4);
@@ -245,19 +266,21 @@ export async function createHub(canvas, { base = '/game/' } = {}) {
   const embers = new Points(eg, em); embers.frustumCulled = false; embers.renderOrder = 99; scene.add(embers);
 
   /* ---------- камера ---------- */
-  const cam = { u: 320, v: 180, d: D0, ax: 0.5, ay: 0.5, h: 340, tx: 0, ty: 0, tz: 0 };
+  const cam = { u: 320, v: 180, d: D0, ax: 0.5, ay: 0.5, h: 340, tx: 0, ty: 0, tz: 0, low: 0 }; // low: сколько темноты можно показать под рисунком
   let vw = 1, vh = 1, dpr = 1, budget = 3.8e6; // предел пикселей за кадр
+  /** Подгоняет холст под экран. Ответ: изменился ли размер (на телефоне строка адреса его не меняет). */
   function resize() {
-    vw = canvas.clientWidth || 1; vh = canvas.clientHeight || 1;
-    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (vw * vh)));
-    renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, r = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (w * h)));
+    if (w === vw && h === vh && r === dpr) return false;
+    vw = w; vh = h; dpr = r;
+    renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); return true;
   }
   const proj = (u, v, d, c) => [320 + (F * (((u - 320) * d) / F - c.tx)) / (d + c.tz), V0 - (F * (((V0 - v) * d) / F - c.ty)) / (d + c.tz)];
   function place(c) {
     const asp = vw / vh, G = ground(H);
-    const edges = [G, D0, FAR];
+    const edges = [G, D0, FAR].filter((d) => d + c.tz > 40); // то, что осталось за спиной, кадр не ограничивает
     const lo = Math.max(...edges.map((d) => proj(0, 200, d, c)[0])), hi = Math.min(...edges.map((d) => proj(W, 200, d, c)[0]));
-    const top = Math.max(proj(0, 0, FAR, c)[1], 0), bot = proj(0, H, G, c)[1];
+    const top = Math.max(proj(0, 0, FAR, c)[1], 0), bot = G + c.tz > 40 ? proj(0, H, G, c)[1] + (c.low || 0) : 1e6;
     let h = Math.min(c.h, bot - top, (hi - lo) / asp), w = h * asp;
     const [pu, pv] = proj(c.u, c.v, c.d, c);
     const x = Math.min(Math.max(pu - c.ax * w, lo), hi - w), y = Math.min(Math.max(pv - c.ay * h, top), bot - h);
@@ -281,7 +304,6 @@ export async function createHub(canvas, { base = '/game/' } = {}) {
     shared.flick.value = 0.82 + 0.12 * Math.sin(q * 0.9) + 0.14 * (n - 0.5) * 2;
     shared.t.value = time;
     heroes.knight.material.uniforms.breathe.value = 0.5 + 0.5 * Math.sin(time * 1.5);
-    heroes.guide.material.uniforms.breathe.value = 0.5 + 0.5 * Math.sin(time * 1.8 + 1.3);
   }
   function render(time) { tick(time); const win = place(cam); renderer.render(scene, camera); return win; }
   resize();

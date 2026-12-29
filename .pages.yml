@@ -310,13 +310,13 @@ content:
             type: text
             localized: true
           - name: scenes
-            label: Рассказ
-            description: Каждый абзац появляется на своём кадре, пока камера едет по сцене.
+            label: Реплики проводницы
+            description: Появляются в её диалоговом окне по очереди, пока камера едет по сцене. Лучше до 120 знаков.
             type: object
             list: { collapsible: { collapsed: true, summary: '{index}' } }
             fields:
               - name: text
-                label: Абзац
+                label: Реплика
                 type: text
                 localized: true
           - name: facts

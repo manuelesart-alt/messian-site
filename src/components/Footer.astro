@@ -22,7 +22,8 @@ const [name, host] = site.email.split('@');
 <style>
   .mail { display: block; width: fit-content; max-width: 100%; margin-top: 1.6rem; font-size: clamp(2rem, 9.5vw, 8.4rem); line-height: 1.04; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 96% / 0 1px no-repeat; transition: background-size .9s var(--ease); overflow-wrap: anywhere; }
   .mail:hover { background-size: 100% 1px; }
-  .soc { display: flex; flex-wrap: wrap; gap: .4rem 2.4rem; margin-top: 2rem; }
+  .soc { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: .4rem 2.4rem; margin-top: 2rem; }
+  @media (min-width: 40rem) { .soc { display: flex; flex-wrap: wrap; } }
   .end { display: grid; justify-items: center; gap: 1.2rem; padding: clamp(5rem, 12vw, 9rem) var(--gutter) 2.5rem; color: var(--stone); font-size: .95rem; }
   .end a { color: #3b3b40; transition: color .6s; }
   .end a:hover { color: var(--white); }
