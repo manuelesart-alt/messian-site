@@ -53,7 +53,7 @@ export function embed(url) {
   if (host === 'soundcloud.com' || host === 'on.soundcloud.com') {
     const href = u.origin + path;
     return { kind: 'soundcloud', name: 'SoundCloud', id: path, href, audio: true,
-      src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(href)}&auto_play=true&color=%23e9e9e7&hide_related=true&show_comments=false&show_teaser=false&visual=false` };
+      src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(href)}&auto_play=true&color=%230b0b0c&hide_related=true&show_comments=false&show_teaser=false&visual=true` };
   }
   if (MOVIE.test(path)) return { kind: 'file', name: host, id: slugId(path), href: u.href, src: u.href };
   if (SOUND.test(path)) return { kind: 'audio', name: host, id: slugId(path), href: u.href, src: u.href, audio: true };
