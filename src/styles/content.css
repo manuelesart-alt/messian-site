@@ -33,7 +33,7 @@
 
 /* ---------- текст из админки ---------- */
 .prose { color: var(--silver); font-size: 1.1875rem; line-height: 1.6; overflow-wrap: break-word; }
-.prose > * { max-width: 42rem; }
+.prose > * { max-width: min(42rem, 100%); }
 .prose > * + * { margin-top: 1.25em; }
 .prose :is(h2, h3, h4) { margin-top: 1.7em; margin-bottom: -.35em; }
 .prose > :is(h2, h3, h4):first-child { margin-top: 0; }
