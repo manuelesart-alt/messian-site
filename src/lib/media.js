@@ -87,7 +87,7 @@ export async function card(path, name) {
 const fit = (widths, max) => [...new Set(widths.filter((w) => w < max).concat(Math.min(max, Math.max(...widths))))];
 
 async function ownPicture(path, widths, quality) {
-  const name = path.slice(6), src = fileOf(path), { width, height } = await sharp(src).metadata(), list = fit(widths, width);
+  const src = fileOf(path), name = src.split(/[\\/]/).pop().replace(/\.\w+$/, ''), { width, height } = await sharp(src).metadata(), list = fit(widths, width);
   const out = await Promise.all(list.map(async (w) => {
     const file = `${name}-${w}.webp`;
     if (!made.has(file)) made.set(file, sharp(src).resize(w).webp({ quality }).toBuffer());
@@ -99,7 +99,7 @@ async function ownPicture(path, widths, quality) {
 /** Готовый набор картинок: {src, srcset, width, height} или null, если файла нет. */
 export async function picture(path, widths = [480, 800, 1200], quality = 76) {
   if (!path) return null;
-  if (String(path).startsWith('thumb:')) return ownPicture(path, widths, quality);
+  if (/^(thumb:|\/public\/)/.test(path)) return ownPicture(path, widths, quality);
   if (/^https?:/.test(path)) return { src: path };
   const meta = local(path);
   if (!meta) return null;

@@ -4,18 +4,17 @@ import Base from '../layouts/Base.astro';
 import { KINDS, works, tracks, game } from '../lib/content.js';
 import { artwork, picture, glow, tone } from '../lib/media.js';
 import { playerHtml } from '../lib/player.js';
-import { ui, pick, typo, link, asset } from '../lib/i18n.js';
+import { ui, pick, typo, link } from '../lib/i18n.js';
 const { lang, kind = '' } = Astro.props;
 const t = ui(lang), path = kind ? `projects/${KINDS[kind]}/` : 'projects/';
 const names = { film: t.films, game: t.games, music: t.music };
 const tabs = [['', t.everything], ...Object.keys(KINDS).map((k) => [k, names[k]])];
 const rows = await Promise.all([
   ...works.map((w) => ({ kind: w.kind, slug: w.slug, title: w.title, role: w.role, year: w.year, art: () => artwork(w), href: link(lang, `projects/${w.slug}/`) })),
-  { kind: 'game', slug: 'my-game', title: game.title, role: game.facts[0]?.text, tag: t.myGame, still: asset('game/scene-1280.webp'), href: link(lang, 'game/') },
+  { kind: 'game', slug: 'my-game', title: game.title, role: game.facts[0]?.text, tag: t.myGame, art: () => '/public/game/scene-1280.webp', own: true, href: link(lang, 'game/') },
 ].filter((r) => !kind || r.kind === kind).map(async (r) => {
-  if (r.still) return r;
   const img = await r.art();
-  return { ...r, pic: await picture(img, [160, 320, 480], 74), light: await glow(img), tone: await tone(img) };
+  return { ...r, pic: await picture(img, r.own ? [480, 960] : [160, 320, 480], 74), light: await glow(img), tone: await tone(img) };
 }));
 const music = !kind || kind === 'music' ? await Promise.all(tracks.map((tr) => playerHtml({ ...tr.player, audio: true }, { lang, title: tr.title, note: pick(tr.note, lang) }))) : [];
 const mine = rows.findIndex((r) => r.slug === 'my-game');
@@ -29,10 +28,10 @@ if (!kind && mine > -1) { const [g] = rows.splice(mine, 1); const after = rows.f
     </nav>
     <ul class="list" data-lit>
       {rows.map((r) => (
-        <li style={`${r.light || r.still ? `--light:url(${r.light || r.still});` : ''}--tone:${r.tone ?? 1};view-transition-name:row-${r.slug}`}>
+        <li style={`${r.light ? `--light:url(${r.light});` : ''}--tone:${r.tone ?? 1};view-transition-name:row-${r.slug}`}>
           <a href={r.href}>
             <span class="pane" style={`view-transition-name:pane-${r.slug}`}>
-              <span class:list={['glass', { empty: !r.pic && !r.still }]}>{r.pic ? <img src={r.pic.src} srcset={r.pic.srcset} sizes="(min-width: 60rem) 9rem, 7rem" alt="" loading="lazy" decoding="async" /> : r.still && <img class="own" src={r.still} alt="" loading="lazy" decoding="async" />}</span>
+              <span class:list={['glass', { empty: !r.pic }]}>{r.pic && <img class:list={{ own: r.own }} src={r.pic.src} srcset={r.pic.srcset} sizes={r.own ? '(min-width: 60rem) 22rem, 17rem' : '(min-width: 60rem) 9rem, 7rem'} alt="" loading="lazy" decoding="async" />}</span>
               <svg class="edge" viewBox="0 0 100 180" aria-hidden="true"><path class="line" d="M0 180V100A125 125 0 0 1 50 0A125 125 0 0 1 100 100V180" /></svg>
             </span>
             <span class="text">
@@ -71,7 +70,7 @@ if (!kind && mine > -1) { const [g] = rows.splice(mine, 1); const after = rows.f
   .edge { position: absolute; inset: -.3rem; width: calc(100% + .6rem); max-width: none; height: calc(100% + .6rem); overflow: visible; opacity: .34; transition: opacity .6s; }
   .line { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
   /* Свет из окна падает на строку */
-  .list a::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 4rem; width: min(60%, 34rem); background: var(--light) center / 100% 100%; filter: blur(2.6rem) saturate(1.3); mask-image: linear-gradient(90deg, #000, transparent); opacity: 0; transition: opacity .9s; }
+  .list a::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: min(66%, 38rem); background: var(--light) center / 100% 100%; filter: blur(2.6rem) saturate(1.3); mask-image: linear-gradient(90deg, transparent, #000 8rem, transparent); opacity: 0; transition: opacity .9s; }
   .name { display: block; font-size: clamp(2.1rem, 1.5rem + 2.6vw, 4.2rem); line-height: 1; transition: translate .6s var(--ease); }
   .role { display: block; margin-top: .55rem; font-size: 1rem; line-height: 1.4; max-width: 32rem; }
   .text { align-self: end; }
