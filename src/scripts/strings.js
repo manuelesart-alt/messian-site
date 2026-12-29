@@ -5,7 +5,8 @@
 const LINES = 5, HARM = 12, POINTS = 90;
 
 export function strings(canvas) {
-  if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) { canvas && still(canvas); return; }
+  if (!canvas) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const c = canvas.getContext('2d');
   const amp = Array.from({ length: LINES }, () => new Float32Array(HARM));
   const age = new Float32Array(LINES), base = [3.1, 3.5, 3.9, 4.4, 5];
@@ -47,6 +48,8 @@ export function strings(canvas) {
   }
   const strum = () => { for (let i = 0; i < LINES; i++) setTimeout(() => pluck(i, .22 + i * .05, H * .055), 130 * i); };
 
+  new ResizeObserver(size).observe(canvas);
+  if (calm) return; // просьба не двигать: стан просто нарисован
   const area = canvas.parentElement;
   area.addEventListener('pointermove', (e) => {
     const r = canvas.getBoundingClientRect(), now = { x: (e.clientX - r.left) / W, y: e.clientY - r.top };
@@ -55,12 +58,6 @@ export function strings(canvas) {
   });
   area.addEventListener('pointerleave', () => { prev = null; });
   area.addEventListener('pointerup', () => { prev = null; });
-  new ResizeObserver(size).observe(canvas);
   let greeted = false;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (e.intersectionRatio > .5 && !greeted) { greeted = true; strum(); } }, { threshold: [0, .5] }).observe(canvas);
-}
-
-function still(canvas) {
-  const c = canvas.getContext('2d'); canvas.width = 200; canvas.height = 200; c.fillStyle = 'rgba(243,243,241,.3)';
-  for (let i = 0; i < LINES; i++) c.fillRect(0, Math.round(200 * (.5 + (i - 2) * .17)), 200, 1);
 }

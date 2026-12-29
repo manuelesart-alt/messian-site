@@ -17,8 +17,8 @@ const { lang } = Astro.props;
   <Tracks lang={lang} />
   <Services lang={lang} />
   <AboutTeaser lang={lang} />
+  <script>
+    import { players } from '../scripts/player.js';
+    players();
+  </script>
 </Base>
-<script>
-  import { players } from '../scripts/player.js';
-  players();
-</script>

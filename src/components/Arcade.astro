@@ -39,8 +39,8 @@ const items = await Promise.all(list.map(async (w, i) => {
             {[w.r, PHONE].map((r, n) => (
               <svg class={n ? 'edge phone' : 'edge'} viewBox={`0 0 100 ${r * 100}`} aria-hidden="true"><path class="line" d={frame(r)} /><path d={foot(0, r) + foot(100, r)} /></svg>
             ))}
+            <span class="floor"></span>
           </span>
-          <span class="floor"></span>
           <h3 set:html={typo(w.title, lang)} />
           <p set:html={typo(w.role, lang)} />
         </a>
@@ -78,9 +78,9 @@ const items = await Promise.all(list.map(async (w, i) => {
   .edge:not(.phone) { display: none; }
   .line { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
   /* Цветной отсвет окна на полу */
-  .floor { display: block; position: relative; z-index: -1; height: 9rem; margin: 0 -22% -6.4rem; mask-image: radial-gradient(50% 100% at 50% 0, #000, transparent); opacity: 0; transition: opacity 1s; overflow: hidden; }
+  .floor { position: absolute; z-index: -1; top: 100%; left: -22%; right: -22%; height: 9rem; mask-image: radial-gradient(50% 100% at 50% 0, #000, transparent); opacity: 0; transition: opacity 1s; overflow: hidden; }
   .floor::before { content: ''; position: absolute; inset: -30% 0 0; background: var(--light) center / 100% 100% no-repeat; transform: scaleY(-1); filter: blur(1.4rem) saturate(1.3) brightness(1.25); }
-  h3 { margin-top: 1.1rem; font-size: 2.1rem; }
+  h3 { margin-top: 2.6rem; font-size: 2.1rem; }
   p { margin: .5rem auto 0; max-width: 17rem; font-size: 1rem; line-height: 1.42; }
   :is(li a:hover, li a:focus-visible, .on a) img { filter: none; transform: scale(1.035); }
   :is(li a:hover, li a:focus-visible, .on a) .edge { opacity: 1; }
@@ -88,17 +88,14 @@ const items = await Promise.all(list.map(async (w, i) => {
   :is(li a:hover, li a:focus-visible, .on a) p { color: var(--silver); }
 
   @media (min-width: 60rem) {
-    .row { width: min(100% - 2 * var(--gutter), var(--wide)); margin: 3.2rem auto 0; padding: .5rem; gap: clamp(1.4rem, 2.3vw, 2.4rem); align-items: stretch; overflow: visible; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-    li { max-width: none; }
-    .pane { aspect-ratio: 1 / var(--r); }
+    /* Подписи разной длины не сдвигают окна: у всех одна линия пола */
+    .row { width: min(100% - 2 * var(--gutter), var(--wide)); margin: 3.2rem auto 0; padding: .5rem; column-gap: clamp(1.4rem, 2.3vw, 2.4rem); row-gap: 0; overflow: visible; display: grid; grid-auto-columns: 1fr; grid-template-rows: repeat(3, auto); }
+    li, li a { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+    li { max-width: none; grid-row: 1 / 4; }
+    .pane { aspect-ratio: 1 / var(--r); align-self: end; }
     .glass { clip-path: var(--lancet); }
     .edge { display: block !important; }
     .edge.phone { display: none !important; }
-    /* подписи разной длины не сдвигают окна: у всех одна линия пола */
-    li a { display: flex; flex-direction: column; height: 100%; }
-    .pane { margin-top: auto; }
-    h3, p, .floor { flex: none; }
-    p { min-height: 5.7rem; }
     h3 { font-size: 1.9rem; }
   }
 </style>

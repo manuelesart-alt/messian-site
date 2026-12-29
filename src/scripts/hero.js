@@ -43,13 +43,14 @@ export function lightUp(hero) {
 
   measure();
   setTimeout(() => hero.classList.add('lit'), delay);
-  if (calm) { paint(performance.now()); addEventListener('resize', () => { measure(); paint(performance.now()); }); return; }
-  addEventListener('resize', () => { measure(); moved = performance.now(); });
+  // окно стоит в потоке страницы: следим за всем, что может его сдвинуть
+  const watch = new ResizeObserver(() => { measure(); moved = performance.now(); if (calm) paint(moved); });
+  for (const el of [hero, win, ...hero.querySelectorAll('h1, p')]) watch.observe(el);
+  if (calm) return;
   addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
   hero.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     want[0] = (e.clientX / innerWidth - .5) * 2; want[1] = (e.clientY / innerHeight - .5) * 2; moved = performance.now();
   });
-  document.fonts?.ready.then(measure);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); }).observe(hero);
 }

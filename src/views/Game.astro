@@ -51,15 +51,15 @@ const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 
   <section class="section"><div class="wrap facts">
     {game.facts.map((f) => <div><h3>{pick(f.title, lang)}</h3><p set:html={typo(f.text, lang)} /></div>)}
   </div></section>
+  <script>
+    import { players } from '../scripts/player.js';
+    players();
+    const tale = document.querySelector('[data-journey]'), pair = document.querySelector('[data-duo]');
+    // three.js нужен только здесь и загружается после текста
+    import('../scripts/journey.js').then((m) => m.journey(tale));
+    new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); import('../scripts/duo.js').then((m) => m.duo(pair)); } }, { rootMargin: '60%' }).observe(pair);
+  </script>
 </Base>
-<script>
-  import { players } from '../scripts/player.js';
-  players();
-  const tale = document.querySelector('[data-journey]'), pair = document.querySelector('[data-duo]');
-  // three.js нужен только здесь и загружается после текста
-  import('../scripts/journey.js').then((m) => m.journey(tale));
-  new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); import('../scripts/duo.js').then((m) => m.duo(pair)); } }, { rootMargin: '60%' }).observe(pair);
-</script>
 <style>
   .tale { display: grid; background: #060d16; }
   .tale > * { grid-area: 1 / 1; min-width: 0; }
