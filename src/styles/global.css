@@ -72,9 +72,8 @@ p { text-wrap: pretty; }
     @keyframes rise { from { opacity: 0; transform: translateY(2.2rem); } }
   }
 }
-@view-transition { navigation: auto; }
+/* Переход между страницами включён в самой странице: layouts/Base.astro */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  @view-transition { navigation: none; }
 }
