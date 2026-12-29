@@ -75,6 +75,7 @@ export async function rich(value, lang, title = '') {
     const style = attr(n, 'style');
     if (style) put(n, 'style', style.split(';').filter((s) => s.trim() && !/^\s*(color|background[\w-]*|font[\w-]*|line-height|letter-spacing|position|z-index|margin-(left|right))\s*:/i.test(s)).join(';') || null);
     if (n.nodeName === 'h1') n.nodeName = n.tagName = 'h2';
+    if (n.nodeName === 'pre') put(n, 'tabindex', 0); // длинный код прокручивается и с клавиатуры
     if (n.nodeName === 'a') {
       const href = (attr(n, 'href') || '').trim();
       if (/^(javascript|data|vbscript):/i.test(href)) put(n, 'href', null);

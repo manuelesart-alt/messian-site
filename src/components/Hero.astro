@@ -37,8 +37,9 @@ const t = ui(lang);
   /* Телефон набок: окно слева, слова справа */
   @media (min-width: 38rem) and (max-height: 32rem) {
     .hero { grid-template-columns: auto minmax(0, 1fr); column-gap: 2.5rem; align-content: center; justify-items: start; text-align: left; padding-block: 3.6rem 1rem; }
-    .stage { grid-row: 1 / 3; width: calc((100svh - 4.6rem) * 840 / 930); margin: 0; }
-    .who { align-self: end; }
+    .stage { grid-row: 1 / 3; width: min((100svh - 4.6rem) * 840 / 930, 40vw); margin: 0; }
+    .who { align-self: end; width: 100%; }
+    h1 { font-size: clamp(2rem, 5.4vw, 3.2rem); }
     .who p { margin-inline: 0; }
     .go { align-self: start; justify-content: flex-start; }
   }

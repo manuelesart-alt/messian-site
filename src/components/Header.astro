@@ -12,7 +12,7 @@ const items = [['projects/', t.work], ...(articlesIn(lang).length ? [['articles/
     {items.map(([url, name]) => <a href={link(lang, url)} aria-current={path.startsWith(url) ? 'page' : undefined}>{name}</a>)}
     <a href="#contact">{t.contact}</a>
   </nav>
-  <a class="lang" href={link(other, to)} hreflang={other} lang={other} aria-label={t.otherLang} data-lang={other}>{other.toUpperCase()}</a>
+  <a class="lang" href={link(other, to)} hreflang={other} lang={other} aria-label={`${other.toUpperCase()}, ${t.otherLang}`} data-lang={other}>{other.toUpperCase()}</a>
 </header>
 <style>
   .top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.4rem); padding: clamp(.75rem, 2vw, 1.6rem) var(--gutter); }

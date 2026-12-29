@@ -3,7 +3,7 @@
 .play .face { fill: var(--white); }
 .play .tri { fill: var(--ink); }
 
-.track { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.3rem; padding: 1.15rem 0; text-decoration: none; color: var(--stone); }
+.track { display: grid; grid-template-columns: auto minmax(0, 1fr) fit-content(38%); align-items: center; gap: 1.3rem; padding: 1.15rem 0; text-decoration: none; color: var(--stone); }
 .track .play { height: 3.4rem; }
 .track .face { fill: transparent; stroke: var(--white); stroke-width: 2.5; transition: fill .3s; }
 .track .tri { fill: var(--white); transition: fill .3s; }
@@ -11,6 +11,7 @@
 .track:hover .face, .track[aria-expanded='true'] .face { fill: var(--white); }
 .track:hover .tri, .track[aria-expanded='true'] .tri { fill: var(--ink); }
 .track:hover .name { translate: .5rem 0; }
+@media (max-width: 30rem) { .track { grid-template-columns: auto minmax(0, 1fr); gap: .15rem 1.2rem; } .track .play { grid-row: 1 / 3; } .track .note { grid-column: 2; align-self: start; } .track .name { align-self: end; } }
 .box { padding-bottom: 1.4rem; }
 .box iframe { width: 100%; height: 166px; border: 0; background: var(--coal); }
 .box iframe[data-kind='spotify'] { height: 152px; border-radius: 12px; }

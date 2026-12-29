@@ -21,6 +21,6 @@ const t = ui(lang);
   li::before { content: ''; position: absolute; left: .32rem; top: .3rem; bottom: .8rem; width: 1px; background: linear-gradient(transparent, rgb(255 255 255 / .55) 30%); }
   li::after { content: ''; position: absolute; left: 0; bottom: 0; width: .65rem; aspect-ratio: 41 / 67; background: var(--white); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   p { margin-top: .9rem; max-width: 26rem; }
-  @media (min-width: 40rem) { ul { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 72rem) { ul { grid-template-columns: repeat(4, 1fr); } li { min-height: 17rem; } }
+  @media (min-width: 40rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } li { min-height: 17rem; } }
 </style>

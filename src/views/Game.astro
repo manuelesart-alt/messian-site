@@ -70,10 +70,12 @@ const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 
   .step { position: relative; display: grid; align-items: center; min-height: 135svh; padding: 6rem var(--gutter); pointer-events: none; }
   .first { min-height: 100svh; }
   .step:last-child { min-height: 100svh; }
+  .flat .first { align-items: start; padding-top: max(7rem, 15svh); }
   .words { position: relative; isolation: isolate; max-width: 33rem; color: var(--white); text-shadow: 0 0 1.2rem rgb(4 9 16 / .8), 0 0 .35rem rgb(4 9 16 / .55); }
   .words::before { content: ''; position: absolute; inset: -4.5rem -6rem; z-index: -1; background: radial-gradient(50% 50%, rgb(4 9 16 / .6), rgb(4 9 16 / .34) 50%, transparent); }
   .words p { margin-top: 1.1rem; font-size: 1.2rem; max-width: 24rem; color: #dfe4ea; }
   .big { font-size: clamp(2rem, 1.6rem + 1.5vw, 2.9rem); line-height: 1.14; font-weight: 360; text-wrap: pretty; }
+  .step.first .words { max-width: 48rem; }
   h1 { font-size: clamp(3.4rem, 2.2rem + 5.2vw, 7rem); line-height: .96; }
   @media (min-width: 60rem) and (min-aspect-ratio: 21 / 20) {
     /* герои слева, поэтому слова справа, над водой */
@@ -93,6 +95,7 @@ const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 
       .first .words { animation-name: leave; animation-range: cover 40% cover 72%; }
       .step:last-child .words { animation-name: arrive; animation-range: cover 0% cover 22%; }
       @media (max-aspect-ratio: 21 / 20) { .words { animation-range: cover 34% cover 100%; } }
+      .flat .first .words { animation: none; }
       @keyframes speak { 0%, 100% { opacity: 0; } 24%, 78% { opacity: 1; } }
       @keyframes leave { to { opacity: 0; } }
       @keyframes arrive { from { opacity: 0; } }

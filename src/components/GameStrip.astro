@@ -33,7 +33,7 @@ const t = ui(lang);
   @media (min-width: 60rem) {
     .view { height: min(56.25vw, 100svh); }
     .scene { width: 100%; height: auto; left: 0; transform: none; top: auto; bottom: 0; }
-    .text { grid-template-columns: 1fr auto; align-items: end; margin-top: -1.5rem; }
+    .text { grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-top: -1.5rem; }
   }
   @media (prefers-reduced-motion: reduce) { .fire { animation: none; } }
 </style>

@@ -47,7 +47,7 @@ const next = works.length > 1 ? works[(at + 1) % works.length] : null, nextImg =
 </Base>
 <style>
   .page { padding-top: clamp(5.6rem, 11vw, 8.5rem); }
-  .stage { display: grid; gap: 5.4rem clamp(3rem, 7vw, 7rem); }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5.4rem clamp(3rem, 7vw, 7rem); }
   .window { position: relative; isolation: isolate; justify-self: center; width: min(68vw, 20rem); aspect-ratio: 1 / 1.72; }
   .glass { position: absolute; inset: 0; overflow: hidden; clip-path: url(#work-lancet); background: linear-gradient(#26272b, var(--coal)); }
   .glass img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
@@ -61,6 +61,7 @@ const next = works.length > 1 ? works[(at + 1) % works.length] : null, nextImg =
   .start :global(.play) { height: clamp(6.4rem, 9vw, 8.4rem); translate: 0 calc(50% + .6rem); filter: drop-shadow(0 0 1.2rem rgb(0 0 0 / .5)); transition: transform .7s var(--ease); }
   .window:hover :global(.play) { transform: scale(1.09); }
   .text { position: relative; }
+  .text > * { max-width: 100%; }
   h1 { font-size: clamp(3.4rem, 2.2rem + 5.4vw, 7.6rem); line-height: .94; }
   dl { display: flex; flex-wrap: wrap; gap: 1rem 2.6rem; margin-top: 1.6rem; }
   dt { color: var(--stone); font-size: .95rem; }
@@ -78,8 +79,8 @@ const next = works.length > 1 ? works[(at + 1) % works.length] : null, nextImg =
   @media (min-width: 60rem) {
     .stage { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
     .window { width: min(30rem, 34vw, 74svh / 1.72); margin: .6rem 0 7rem .8rem; position: sticky; top: 3rem; }
-    .text { min-height: calc(min(30rem, 34vw, 74svh / 1.72) * 1.72); display: grid; align-content: center; justify-items: start; }
-    .stage.on:not(.tall) { grid-template-columns: 1fr; }
+    .text { min-height: calc(min(30rem, 34vw, 74svh / 1.72) * 1.72); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; }
+    .stage.on:not(.tall) { grid-template-columns: minmax(0, 1fr); }
     .stage.on.tall .slot { width: calc(84svh * 9 / 16); }
     .stage.on.tall .text { min-height: 84svh; }
     .stage.on:not(.tall) .text { min-height: 0; grid-template-columns: 1fr 1fr; gap: 0 4rem; align-items: start; }
@@ -87,7 +88,7 @@ const next = works.length > 1 ? works[(at + 1) % works.length] : null, nextImg =
     .stage.on:not(.tall) dl { margin-top: .6rem; }
     .stage.on:not(.tall) h1 { grid-column: 1; grid-row: 1 / 5; font-size: clamp(3rem, 5vw, 5.4rem); }
   }
-  .next { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 clamp(1.4rem, 4vw, 4rem); margin-top: var(--gap); padding: 1.8rem 0; border-block: 1px solid var(--hair); text-decoration: none; }
+  .next { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 clamp(1.4rem, 4vw, 4rem); margin-top: var(--gap); padding: 1.8rem 0; border-block: 1px solid var(--hair); text-decoration: none; }
   .next .pane { position: relative; width: clamp(5rem, 9vw, 8rem); aspect-ratio: 1 / 1.72; }
   .next img { filter: grayscale(1) contrast(1.1); transition: filter .8s; }
   .next:is(:hover, :focus-visible) img { filter: none; }
