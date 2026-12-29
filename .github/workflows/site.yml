@@ -45,6 +45,19 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+  # Правка в каждом поле админки должна появиться на сайте
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
   publish:
     needs: build
     if: github.ref == 'refs/heads/main'

@@ -23,7 +23,7 @@ media:
     output: /audio
     extensions: [mp3, m4a, ogg, wav]
     rename: random
-    maxsize: 50MB
+    maxsize: 20MB
 
 settings:
   content:
@@ -147,6 +147,7 @@ content:
         type: string
       - name: file
         label: Или аудиофайл
+        description: mp3 до 20 МБ. Если файл больше, загрузите его на SoundCloud и вставьте ссылку выше.
         type: file
         options: { media: audio }
       - name: note
@@ -342,5 +343,6 @@ content:
                 type: string
               - name: file
                 label: Или аудиофайл
+                description: mp3 до 20 МБ.
                 type: file
                 options: { media: audio }
