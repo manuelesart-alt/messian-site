@@ -72,7 +72,10 @@ p { text-wrap: pretty; }
     @keyframes rise { from { opacity: 0; transform: translateY(2.2rem); } }
   }
 }
-/* Переход между страницами включён в самой странице: layouts/Base.astro */
+/* Переход между страницами включён в самой странице: layouts/Base.astro.
+   Окно работы вырастает из списка поверх соседних, старая картинка в нём быстро уступает новой */
+::view-transition-group(*.grow) { z-index: 1; animation-duration: .4s; animation-timing-function: var(--ease); }
+::view-transition-old(*.grow), ::view-transition-new(*.grow) { animation-duration: .14s; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

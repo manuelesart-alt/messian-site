@@ -37,18 +37,23 @@ const next = works.length > 1 ? works[(at + 1) % works.length] : null, nextImg =
     </div>
   </article>
   {next && (
-    <a class="next wrap" href={link(lang, `projects/${next.slug}/`)}>
-      <span class="pane" style={`view-transition-name:pane-${next.slug}`}><span class:list={['glass', { empty: !nextPic }]}>{nextPic && <img src={nextPic.src} srcset={nextPic.srcset} sizes="10rem" alt="" loading="lazy" decoding="async" />}</span></span>
+    <a class="next wrap" href={link(lang, `projects/${next.slug}/`)} data-next={`pane-${next.slug}`}>
+      <span class="pane"><span class:list={['glass', { empty: !nextPic }]}>{nextPic && <img src={nextPic.src} srcset={nextPic.srcset} sizes="10rem" alt="" loading="lazy" decoding="async" />}</span></span>
       <span><span class="label">{t.next}</span><span class="name display" set:html={typo(next.title, lang)} /></span>
     </a>
   )}
   <p class="wrap all"><a class="more" href={link(lang, `projects/${KINDS[w.kind]}/`)}><span>{names[w.kind]}</span><i class="gem"></i></a><a class="more" href={link(lang, 'projects/')}><span>{t.all}</span><i class="gem"></i></a></p>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute"><clipPath id="work-lancet" clipPathUnits="objectBoundingBox"><path d="M0 1V.5814A1.25 .7267 0 0 1 .5 0A1.25 .7267 0 0 1 1 .5814V1Z" /></clipPath></svg>
+  <script>
+    // Окно следующей работы вырастает в главное, только если нажали на него: иначе оно пролетало бы через страницу при каждом переходе
+    const next = document.querySelector('[data-next]');
+    next?.addEventListener('click', () => { next.querySelector('.pane').style.viewTransitionName = next.dataset.next; });
+  </script>
 </Base>
 <style>
   .page { padding-top: clamp(5.6rem, 11vw, 8.5rem); }
   .stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5.4rem clamp(3rem, 7vw, 7rem); }
-  .window { position: relative; isolation: isolate; justify-self: center; width: min(68vw, 20rem); aspect-ratio: 1 / 1.72; }
+  .window { position: relative; isolation: isolate; justify-self: center; width: min(68vw, 20rem); aspect-ratio: 1 / 1.72; view-transition-class: grow; }
   .glass { position: absolute; inset: 0; overflow: hidden; clip-path: url(#work-lancet); background: linear-gradient(#26272b, var(--coal)); }
   .glass img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
   .edge { position: absolute; inset: -.6rem; width: calc(100% + 1.2rem); max-width: none; height: calc(100% + 1.2rem); overflow: visible; fill: var(--white); pointer-events: none; }

@@ -34,11 +34,13 @@ const items = await Promise.all(list.map(async (w, i) => {
     {items.map((w, i) => (
       <li style={`--r:${w.r};--lancet:url(#lancet-${i});--light:url(${w.light});--tone:${w.tone}`}>
         <a href={link(lang, `projects/${w.slug}/`)}>
-          <span class="pane" style={`view-transition-name:pane-${w.slug}`}>
-            <span class:list={['glass', { empty: !w.pic }]}>{w.pic && <img src={w.pic.src} srcset={w.pic.srcset} sizes="(min-width: 60rem) 18vw, 68vw" alt="" loading="lazy" decoding="async" />}</span>
-            {[w.r, PHONE].map((r, n) => (
-              <svg class={n ? 'edge phone' : 'edge'} viewBox={`0 0 100 ${r * 100}`} aria-hidden="true"><path class="line" d={frame(r)} /><path d={foot(0, r) + foot(100, r)} /></svg>
-            ))}
+          <span class="bay">
+            <span class="pane" style={`view-transition-name:pane-${w.slug}`}>
+              <span class:list={['glass', { empty: !w.pic }]}>{w.pic && <img src={w.pic.src} srcset={w.pic.srcset} sizes="(min-width: 60rem) 18vw, 68vw" alt="" loading="lazy" decoding="async" />}</span>
+              {[w.r, PHONE].map((r, n) => (
+                <svg class={n ? 'edge phone' : 'edge'} viewBox={`0 0 100 ${r * 100}`} aria-hidden="true"><path class="line" d={frame(r)} /><path d={foot(0, r) + foot(100, r)} /></svg>
+              ))}
+            </span>
             <span class="floor"></span>
           </span>
           <h3 set:html={typo(w.title, lang)} />
@@ -59,13 +61,15 @@ const items = await Promise.all(list.map(async (w, i) => {
   li { flex: 0 0 68vw; max-width: 22rem; scroll-snap-align: center; }
   .arcade { overflow-x: clip; }
   li a { display: block; position: relative; isolation: isolate; text-align: center; text-decoration: none; color: var(--stone); }
-  .pane { position: relative; display: block; aspect-ratio: 1 / 1.8; }
-  .glass { position: absolute; inset: 0; clip-path: url(#lancet); background: var(--coal); }
+  .bay { position: relative; display: block; aspect-ratio: 1 / 1.8; }
+  .pane { position: absolute; inset: 0; }
+  /* overflow нужен Firefox: без него увеличенная картинка растягивает и вырез окна */
+  .glass { position: absolute; inset: 0; overflow: hidden; clip-path: url(#lancet); background: var(--coal); }
   .glass img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; filter: grayscale(1) brightness(var(--tone)) contrast(1.12); transition: filter .9s ease, transform 1.2s var(--ease); }
   .edge { position: absolute; inset: -.5rem; width: calc(100% + 1rem); max-width: none; height: calc(100% + 1rem); overflow: visible; fill: var(--white); opacity: .34; transition: opacity .7s; }
   .edge:not(.phone) { display: none; }
   .line { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  /* Цветной отсвет окна на полу */
+  /* Цветной отсвет на полу. Он вне окна: на страницу работы улетает само окно, без пола */
   .floor { position: absolute; z-index: -1; top: 100%; left: -22%; right: -22%; height: 9rem; mask-image: radial-gradient(50% 100% at 50% 0, #000, transparent); opacity: 0; transition: opacity 1s; overflow: hidden; }
   .floor::before { content: ''; position: absolute; inset: -30% 0 0; background: var(--light) center / 100% 100% no-repeat; transform: scaleY(-1); filter: blur(1.4rem) saturate(1.3) brightness(1.25); }
   h3 { margin-top: 2.6rem; font-size: 2.1rem; }
@@ -80,7 +84,7 @@ const items = await Promise.all(list.map(async (w, i) => {
     .row { width: min(100% - 2 * var(--gutter), var(--wide)); margin: 3.2rem auto 0; padding: .5rem; column-gap: clamp(1.4rem, 2.3vw, 2.4rem); row-gap: 0; overflow: visible; display: grid; grid-auto-columns: 1fr; grid-template-rows: repeat(3, auto); }
     li, li a { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
     li { max-width: none; grid-row: 1 / 4; }
-    .pane { aspect-ratio: 1 / var(--r); align-self: end; }
+    .bay { aspect-ratio: 1 / var(--r); align-self: end; }
     .glass { clip-path: var(--lancet); }
     .edge { display: block !important; }
     .edge.phone { display: none !important; }
