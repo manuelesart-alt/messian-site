@@ -9,7 +9,7 @@ const [name, host] = site.email.split('@');
 <footer id="contact" class="section">
   <div class="wrap">
     <h2>{t.contact}</h2>
-    <a class="mail display" href={`mailto:${site.email}`}>{name}<wbr />@{host}</a>
+    {host && <a class="mail display" href={`mailto:${site.email}`}>{name}<wbr />@{host}</a>}
     <ul class="soc">
       {site.socials.map((s) => <li><a class="more" href={s.url} rel="me noopener" target="_blank"><i class="gem"></i><span>{s.name}</span></a></li>)}
     </ul>

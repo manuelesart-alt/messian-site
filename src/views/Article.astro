@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { articles, articlesIn } from '../lib/content.js';
+import { picture } from '../lib/media.js';
+import { rich } from '../lib/html.js';
+import { ui, pick, typo, link } from '../lib/i18n.js';
+import { day, iso } from '../lib/date.js';
+const { lang, slug } = Astro.props;
+const t = ui(lang), a = articles.find((x) => x.slug === slug), other = lang === 'ru' ? 'en' : 'ru';
+const pic = await picture(a.cover, [800, 1400, 2000], 78), body = await rich(a.body, lang);
+---
+<Base lang={lang} path={`articles/${slug}/`} title={pick(a.title, lang)} description={pick(a.summary, lang)} image={pic?.src} langs={a.langs} spare={articlesIn(other).length ? 'articles/' : ''}>
+  <article class="wrap page">
+    {day(a.date, lang) && <time datetime={iso(a.date)}>{day(a.date, lang)}</time>}
+    <h1 set:html={typo(a.title, lang)} />
+    {pic && <img class="cover" src={pic.src} srcset={pic.srcset} sizes="(min-width: 90rem) 86rem, 100vw" width={pic.width} height={pic.height} alt="" fetchpriority="high" />}
+    <div class="prose" set:html={body} />
+    <p class="back"><a class="more" href={link(lang, 'articles/')}><i class="gem"></i><span>{t.allArticles}</span></a></p>
+  </article>
+</Base>
+<style>
+  .page { padding-top: clamp(7rem, 15vw, 11.5rem); }
+  time { color: var(--stone); }
+  h1 { margin-top: 1rem; font-size: clamp(2.9rem, 2rem + 4vw, 6.4rem); line-height: .98; max-width: 60rem; }
+  .cover { width: 100%; max-height: 80svh; object-fit: cover; margin-top: clamp(2rem, 4vw, 3.5rem); filter: grayscale(1) contrast(1.05); }
+  .prose { margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .back { margin-top: 3rem; }
+  @media (min-width: 60rem) { .prose, .back { margin-left: clamp(0rem, 14vw, 17rem); } }
+</style>

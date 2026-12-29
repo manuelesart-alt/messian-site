@@ -1,0 +1,11 @@
+---
+import Work from '../../../views/Work.astro';
+import Projects from '../../../views/Projects.astro';
+import { KINDS, works } from '../../../lib/content.js';
+export const getStaticPaths = () => [
+  ...Object.entries(KINDS).map(([kind, slug]) => ({ params: { slug }, props: { kind } })),
+  ...works.map((w) => ({ params: { slug: w.slug }, props: {} })),
+];
+const { kind } = Astro.props, { slug } = Astro.params;
+---
+{kind ? <Projects lang="en" kind={kind} /> : <Work lang="en" slug={slug} />}

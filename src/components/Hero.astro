@@ -1,7 +1,7 @@
 ---
 import Window from './Window.astro';
-import { site } from '../lib/content.js';
-import { ui, typo } from '../lib/i18n.js';
+import { site, feature } from '../lib/content.js';
+import { ui, pick, typo } from '../lib/i18n.js';
 const { lang } = Astro.props;
 const t = ui(lang);
 ---
@@ -13,8 +13,8 @@ const t = ui(lang);
     <p set:html={typo(site.lead, lang)} />
   </div>
   <div class="go">
-    <a class="btn" href="#argent-dawn"><i class="gem"></i>{t.listen}</a>
-    <a class="more" href={`mailto:${site.email}`}><span>{t.write}</span></a>
+    {feature && <a class="btn" href="#feature"><i class="gem"></i>{feature.kind === 'music' || feature.player?.audio ? t.listen : t.watch} {pick(feature.title, lang)}</a>}
+    {site.email && <a class="more" href={`mailto:${site.email}`}><span>{t.write}</span></a>}
   </div>
 </section>
 <script>

@@ -1,0 +1,61 @@
+# Каждая правка в main (в том числе из админки) пересобирает и публикует сайт. В остальных ветках сборка только проверяется.
+name: Сайт
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Адрес сайта
+        id: pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - name: Готовые картинки с прошлой сборки
+        uses: actions/cache@v5
+        with:
+          path: |
+            node_modules/.cache
+            node_modules/.astro
+          key: pictures-${{ hashFiles('src/media/**', 'src/content/**') }}
+          restore-keys: pictures-
+      - run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: 1
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path || '/messian-site' }}
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,14 +1,16 @@
 ---
 import '../styles/global.css';
+import '../styles/content.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../lib/content.js';
-import { ui, pick, link, asset } from '../lib/i18n.js';
-const { lang = 'ru', path = '', title, description, home = false, image, noindex = false } = Astro.props;
+import { LANGS, ui, pick, link, asset } from '../lib/i18n.js';
+// langs: на каких языках эта страница есть, spare: куда ведёт переключатель, если перевода нет
+const { lang = 'ru', path = '', title, description, home = false, image, noindex = false, bare = false, langs = LANGS, spare = '' } = Astro.props;
 const t = ui(lang);
 const abs = (p) => new URL(p, Astro.site).href;
 const full = title ? `${title} · Messian` : `Messian · ${pick(site.role, lang)}`;
-const about = description || pick(site.lead, lang);
+const about = String(description || pick(site.lead, lang)).replace(/\s+/g, ' ').trim();
 const og = abs(image || asset('og.jpg'));
 const person = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Messian', alternateName: ['Arthur Messian', 'Артур Мессиан'],
@@ -23,9 +25,7 @@ const person = {
     <title>{full}</title>
     <meta name="description" content={about} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={abs(link(lang, path))} />}
-    <link rel="alternate" hreflang="ru" href={abs(link('ru', path))} />
-    <link rel="alternate" hreflang="en" href={abs(link('en', path))} />
-    <link rel="alternate" hreflang="x-default" href={abs(link('en', path))} />
+    {!noindex && langs.length > 1 && [...langs.map((l) => [l, l]), ['x-default', 'en']].map(([code, l]) => <link rel="alternate" hreflang={code} href={abs(link(l, path))} />)}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Messian" />
     <meta property="og:title" content={full} />
@@ -44,8 +44,12 @@ const person = {
   </head>
   <body>
     <a class="skip" href="#main">{t.skip}</a>
-    <Header lang={lang} path={path} home={home} />
+    {!bare && <Header lang={lang} path={path} home={home} other={langs.length > 1 ? path : spare} />}
     <main id="main"><slot /></main>
-    <Footer lang={lang} />
+    {!bare && <Footer lang={lang} />}
+    <script>
+      import { players } from '../scripts/player.js';
+      players();
+    </script>
   </body>
 </html>

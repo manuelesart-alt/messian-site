@@ -48,6 +48,10 @@ p { text-wrap: pretty; }
 /* Ромб из логотипа: метка, конец линии, кнопка запуска */
 .gem { display: inline-block; flex: none; width: .52em; aspect-ratio: 41 / 67; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 
+/* Окно работы без картинки: нотный стан и свет сверху */
+.empty::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(rgb(255 255 255 / .5) 0 1px, transparent 1px 24.5%) 0 58% / 100% 19% no-repeat, radial-gradient(90% 60% at 50% 0, rgb(236 239 246 / .5), rgb(170 173 182 / .16) 55%, transparent), var(--coal); }
+.empty::after { content: ''; position: absolute; left: 50%; top: 58%; width: 13%; aspect-ratio: 41 / 67; translate: -50% -50%; background: var(--white); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
 .btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 3.25rem; padding: .7rem 2rem; color: var(--ink); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--white); clip-path: polygon(1.05rem 0, calc(100% - 1.05rem) 0, 100% 50%, calc(100% - 1.05rem) 100%, 1.05rem 100%, 0 50%); transition: inset .45s var(--ease), background .3s; }
 .btn:hover { color: var(--ink); }

@@ -9,16 +9,22 @@
   },
   "scenes": [
     {
-      "ru": "Ночное побережье, костёр, вдали силуэт замка. Отсюда рыцарь отправляется в путь и сюда же возвращается после каждой победы.",
-      "en": "A shore at night, a fire, the outline of a castle far off. The knight sets out from here and returns here after every victory."
+      "text": {
+        "ru": "Ночное побережье, костёр, вдали силуэт замка. Отсюда рыцарь отправляется в путь и сюда же возвращается после каждой победы.",
+        "en": "A shore at night, a fire, the outline of a castle far off. The knight sets out from here and returns here after every victory."
+      }
     },
     {
-      "ru": "У костра его ждёт проводница. Она ведёт через пролог, учит основам и рассказывает, какие уровни пройти, чтобы добыть ключ.",
-      "en": "A guide waits for him by the fire. She leads him through the prologue, teaches the basics and tells him which levels to clear to win the key."
+      "text": {
+        "ru": "У костра его ждёт проводница. Она ведёт через пролог, учит основам и рассказывает, какие уровни пройти, чтобы добыть ключ.",
+        "en": "A guide waits for him by the fire. She leads him through the prologue, teaches the basics and tells him which levels to clear to win the key."
+      }
     },
     {
-      "ru": "Каждый ключ открывает дорогу дальше.",
-      "en": "Every key opens the road ahead."
+      "text": {
+        "ru": "Каждый ключ открывает дорогу дальше.",
+        "en": "Every key opens the road ahead."
+      }
     }
   ],
   "facts": [

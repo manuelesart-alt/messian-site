@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import { game } from '../lib/content.js';
-import { embed } from '../lib/embed.js';
+import { playerHtml } from '../lib/player.js';
 import { ui, pick, typo, asset } from '../lib/i18n.js';
 const { lang } = Astro.props;
 const t = ui(lang);
-const demos = (game.demos ?? []).map((d) => ({ ...d, player: embed(d.url) })).filter((d) => d.player);
+const demos = await Promise.all(game.demos.map((d) => playerHtml({ ...d.player, audio: true }, { lang, title: d.title })));
 const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 }, { name: t.guide, src: 'game/guide.webp', w: 123, h: 254 }];
 ---
 <Base lang={lang} path="game/" title={pick(game.title, lang)} description={`${pick(game.title, lang)}. ${pick(game.tagline, lang)}`} image={asset('og-game.jpg')}>
@@ -21,7 +21,7 @@ const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 
         <p set:html={typo(game.tagline, lang)} />
       </div>
     </div>
-    {game.scenes.map((s) => <div class="step" data-step><p class="words big display" set:html={typo(s, lang)} /></div>)}
+    {game.scenes.map((s) => <div class="step" data-step><p class="words big display" set:html={typo(s.text, lang)} /></div>)}
     </div>
   </section>
 
@@ -37,14 +37,7 @@ const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 
 
   {demos.length > 0 && (
     <section class="section"><div class="wrap"><h2>{t.demos}</h2>
-      <ul class="demos">
-        {demos.map((d, i) => (
-          <li>
-            <a class="more" href={d.player.href} data-play={`demo-${i}`} data-kind={d.player.kind} data-src={d.player.src} data-title={pick(d.title, lang)} target="_blank" rel="noopener"><i class="gem"></i><span>{pick(d.title, lang)}</span></a>
-            <div id={`demo-${i}`} hidden data-slot></div>
-          </li>
-        ))}
-      </ul>
+      <ul class="demos">{demos.map((html) => <li set:html={html} />)}</ul>
     </div></section>
   )}
 
@@ -52,8 +45,6 @@ const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 
     {game.facts.map((f) => <div><h3>{pick(f.title, lang)}</h3><p set:html={typo(f.text, lang)} /></div>)}
   </div></section>
   <script>
-    import { players } from '../scripts/player.js';
-    players();
     const tale = document.querySelector('[data-journey]'), pair = document.querySelector('[data-duo]');
     // three.js нужен только здесь и загружается после текста
     import('../scripts/journey.js').then((m) => m.journey(tale));
@@ -122,6 +113,7 @@ const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 
   .facts > div::after { content: ''; position: absolute; left: 0; bottom: 0; width: .65rem; aspect-ratio: 41 / 67; background: var(--white); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   .facts p { margin-top: .9rem; max-width: 24rem; }
   @media (min-width: 52rem) { .facts { grid-template-columns: repeat(3, 1fr); } .facts > div { min-height: 13rem; } }
-  .demos { margin-top: 2rem; }
-  .demos :global(iframe) { width: 100%; height: 166px; border: 0; }
+  .demos { margin-top: 2.4rem; }
+  .demos li { border-top: 1px solid var(--hair); }
+  .demos li:last-child { border-bottom: 1px solid var(--hair); }
 </style>

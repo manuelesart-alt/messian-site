@@ -4,7 +4,7 @@
  * В покое всё чёрно-белое; под курсором (на телефоне в центре экрана) окно загорается цветом.
  */
 import { works } from '../lib/content.js';
-import { picture, glow, tone } from '../lib/media.js';
+import { artwork, picture, glow, tone } from '../lib/media.js';
 import { ui, typo, link } from '../lib/i18n.js';
 const { lang } = Astro.props;
 const t = ui(lang);
@@ -17,11 +17,11 @@ const clip = (r) => `M0 1V${(1 / r).toFixed(4)}A1.25 ${(1.25 / r).toFixed(4)} 0 
 const frame = (r) => `M0 ${r * 100}V100A125 125 0 0 1 50 0A125 125 0 0 1 100 100V${r * 100}`;
 const foot = (x, r) => `M${x} ${r * 100 - 4.2}l2.6 4.2l-2.6 4.2l-2.6-4.2Z`;
 const items = await Promise.all(list.map(async (w, i) => {
-  const img = w.cover || w.poster;
+  const img = await artwork(w);
   return { ...w, r: +ratio(i).toFixed(3), pic: await picture(img, [320, 480, 700], 74), light: await glow(img), tone: await tone(img) };
 }));
 ---
-<section class="section arcade">
+{items.length > 0 && <section class="section arcade">
   <div class="wrap head">
     <h2>{t.selected}</h2>
     <a class="more" href={link(lang, 'projects/')}><span>{t.all}</span><i class="gem"></i></a>
@@ -34,8 +34,8 @@ const items = await Promise.all(list.map(async (w, i) => {
     {items.map((w, i) => (
       <li style={`--r:${w.r};--lancet:url(#lancet-${i});--light:url(${w.light});--tone:${w.tone}`}>
         <a href={link(lang, `projects/${w.slug}/`)}>
-          <span class="pane">
-            <span class="glass">{w.pic && <img src={w.pic.src} srcset={w.pic.srcset} sizes="(min-width: 60rem) 18vw, 68vw" alt="" loading="lazy" decoding="async" />}</span>
+          <span class="pane" style={`view-transition-name:pane-${w.slug}`}>
+            <span class:list={['glass', { empty: !w.pic }]}>{w.pic && <img src={w.pic.src} srcset={w.pic.srcset} sizes="(min-width: 60rem) 18vw, 68vw" alt="" loading="lazy" decoding="async" />}</span>
             {[w.r, PHONE].map((r, n) => (
               <svg class={n ? 'edge phone' : 'edge'} viewBox={`0 0 100 ${r * 100}`} aria-hidden="true"><path class="line" d={frame(r)} /><path d={foot(0, r) + foot(100, r)} /></svg>
             ))}
@@ -47,22 +47,10 @@ const items = await Promise.all(list.map(async (w, i) => {
       </li>
     ))}
   </ul>
-</section>
+</section>}
 <script>
-  // На телефоне горит то окно, которое стоит по центру
-  const row = document.querySelector('[data-arcade]');
-  if (row) {
-    const items = [...row.children]; let wait = 0;
-    const light = () => {
-      wait = 0; const wide = matchMedia('(min-width: 60rem)').matches, mid = innerWidth / 2;
-      const near = items.map((el) => { const r = el.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mid); });
-      const best = near.indexOf(Math.min(...near)), seen = row.getBoundingClientRect();
-      const on = !wide && seen.top < innerHeight * .72 && seen.bottom > innerHeight * .3;
-      items.forEach((el, i) => el.classList.toggle('on', on && i === best));
-    };
-    const ask = () => { wait ||= requestAnimationFrame(light); };
-    row.addEventListener('scroll', ask, { passive: true }); addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); light();
-  }
+  import { lit } from '../scripts/lit.js';
+  lit(document.querySelector('[data-arcade]'), true);
 </script>
 <style>
   .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .8rem 2rem; }

@@ -1,0 +1,98 @@
+---
+/** Страница работы: окно в полном цвете, ромб в нём включает видео. Окно превращается в экран на том же месте. */
+import Base from '../layouts/Base.astro';
+import { KINDS, works } from '../lib/content.js';
+import { artwork, card, picture, glow } from '../lib/media.js';
+import { GEM, playAttrs } from '../lib/player.js';
+import { rich } from '../lib/html.js';
+import { ui, pick, typo, link } from '../lib/i18n.js';
+const { lang, slug } = Astro.props;
+const t = ui(lang), at = works.findIndex((w) => w.slug === slug), w = works[at], p = w.player;
+const title = pick(w.title, lang), names = { film: t.films, game: t.games, music: t.music };
+const img = await artwork(w), pic = await picture(img, [480, 800, 1200], 80), light = await glow(img);
+const body = await rich(w.body, lang, title);
+const next = works.length > 1 ? works[(at + 1) % works.length] : null, nextImg = next && (await artwork(next)), nextPic = next && (await picture(nextImg, [320, 480], 74));
+---
+<Base lang={lang} path={`projects/${slug}/`} title={title} description={pick(w.summary, lang) || `${title}. ${pick(w.role, lang)}`} image={await card(img, slug)}>
+  <article class="wrap page">
+    <div class:list={['stage', { tall: p?.vertical, sound: p?.audio }]} data-player="morph" style={light && `--light:url(${light})`}>
+      <div class="window" style={`view-transition-name:pane-${slug}`}>
+        <span class:list={['glass', { empty: !pic }]}>{pic && <img src={pic.src} srcset={pic.srcset} sizes="(min-width: 60rem) 30rem, 70vw" alt="" fetchpriority="high" />}</span>
+        <svg class="edge" viewBox="0 0 100 172" aria-hidden="true"><path class="line" d="M0 172V100A125 125 0 0 1 50 0A125 125 0 0 1 100 100V172" /><path d="M0 167.8l2.6 4.2l-2.6 4.2l-2.6-4.2ZM100 167.8l2.6 4.2l-2.6 4.2l-2.6-4.2Z" /></svg>
+        {p?.src && <a class="start" {...playAttrs(p, title)} tabindex="-1" aria-hidden="true"><Fragment set:html={GEM} /></a>}
+        <span class="floor"></span>
+      </div>
+      <div class="slot" data-slot></div>
+      <div class="text">
+        <h1 set:html={typo(w.title, lang)} />
+        <dl>
+          {pick(w.role, lang) && <div><dt>{t.role}</dt><dd set:html={typo(w.role, lang)} /></div>}
+          {w.year && <div><dt>{t.year}</dt><dd>{w.year}</dd></div>}
+        </dl>
+        {pick(w.summary, lang) && <p class="sum" set:html={typo(w.summary, lang)} />}
+        {p?.src && <a class="btn" {...playAttrs(p, title)}><i class="gem"></i>{p.audio || w.kind === 'music' ? t.listen.replace(/ to$/, '') : t.watch}</a>}
+        {p && !p.src && <a class="btn" href={p.href} target="_blank" rel="noopener"><i class="gem"></i>{t.openOn} {p.name}</a>}
+        {body && <div class="prose" set:html={body} />}
+      </div>
+    </div>
+  </article>
+  {next && (
+    <a class="next wrap" href={link(lang, `projects/${next.slug}/`)}>
+      <span class="pane" style={`view-transition-name:pane-${next.slug}`}><span class:list={['glass', { empty: !nextPic }]}>{nextPic && <img src={nextPic.src} srcset={nextPic.srcset} sizes="10rem" alt="" loading="lazy" decoding="async" />}</span></span>
+      <span><span class="label">{t.next}</span><span class="name display" set:html={typo(next.title, lang)} /></span>
+    </a>
+  )}
+  <p class="wrap all"><a class="more" href={link(lang, `projects/${KINDS[w.kind]}/`)}><span>{names[w.kind]}</span><i class="gem"></i></a><a class="more" href={link(lang, 'projects/')}><span>{t.all}</span><i class="gem"></i></a></p>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><clipPath id="work-lancet" clipPathUnits="objectBoundingBox"><path d="M0 1V.5814A1.25 .7267 0 0 1 .5 0A1.25 .7267 0 0 1 1 .5814V1Z" /></clipPath></svg>
+</Base>
+<style>
+  .page { padding-top: clamp(5.6rem, 11vw, 8.5rem); }
+  .stage { display: grid; gap: 5.4rem clamp(3rem, 7vw, 7rem); }
+  .window { position: relative; isolation: isolate; justify-self: center; width: min(68vw, 20rem); aspect-ratio: 1 / 1.72; }
+  .glass { position: absolute; inset: 0; overflow: hidden; clip-path: url(#work-lancet); background: linear-gradient(#26272b, var(--coal)); }
+  .glass img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  .edge { position: absolute; inset: -.6rem; width: calc(100% + 1.2rem); max-width: none; height: calc(100% + 1.2rem); overflow: visible; fill: var(--white); pointer-events: none; }
+  .line { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .window:has(.start) .empty::after { content: none; }
+  .floor { position: absolute; z-index: -1; top: 100%; left: -30%; right: -30%; height: 11rem; opacity: .8; mask-image: radial-gradient(50% 100% at 50% 0, #000, transparent); overflow: hidden; }
+  .floor::before { content: ''; position: absolute; inset: -30% 0 0; background: var(--light) center / 100% 100% no-repeat; transform: scaleY(-1); filter: blur(1.8rem) saturate(1.3) brightness(1.2); }
+  /* В знаке три опоры с ромбами: средняя здесь и есть кнопка «включить» */
+  .start { position: absolute; inset: 0; display: grid; place-items: end center; }
+  .start :global(.play) { height: clamp(6.4rem, 9vw, 8.4rem); translate: 0 calc(50% + .6rem); filter: drop-shadow(0 0 1.2rem rgb(0 0 0 / .5)); transition: transform .7s var(--ease); }
+  .window:hover :global(.play) { transform: scale(1.09); }
+  .text { position: relative; }
+  h1 { font-size: clamp(3.4rem, 2.2rem + 5.4vw, 7.6rem); line-height: .94; }
+  dl { display: flex; flex-wrap: wrap; gap: 1rem 2.6rem; margin-top: 1.6rem; }
+  dt { color: var(--stone); font-size: .95rem; }
+  dd { color: var(--white); max-width: 24rem; }
+  .sum { margin-top: 1.6rem; font-size: 1.25rem; line-height: 1.5; max-width: 34rem; }
+  .btn { margin-top: 2rem; }
+  .slot { display: none; }
+  /* Включили: окно становится экраном */
+  .stage.on .window, .stage.on .btn { display: none; }
+  .stage.on .slot { display: block; background: #000; aspect-ratio: 16 / 9; width: min(100%, 86svh * 16 / 9); margin-inline: auto; view-transition-name: screen; }
+  .stage.on.tall .slot { aspect-ratio: 9 / 16; width: min(100%, 90svh * 9 / 16); }
+  .stage.on.sound .slot { aspect-ratio: auto; height: 20rem; }
+  .slot > :global(*) { width: 100%; height: 100%; border: 0; }
+  .prose { margin-top: 2.6rem; }
+  @media (min-width: 60rem) {
+    .stage { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+    .window { width: min(30rem, 34vw, 74svh / 1.72); margin: .6rem 0 7rem .8rem; position: sticky; top: 3rem; }
+    .text { min-height: calc(min(30rem, 34vw, 74svh / 1.72) * 1.72); display: grid; align-content: center; justify-items: start; }
+    .stage.on:not(.tall) { grid-template-columns: 1fr; }
+    .stage.on.tall .slot { width: calc(84svh * 9 / 16); }
+    .stage.on.tall .text { min-height: 84svh; }
+    .stage.on:not(.tall) .text { min-height: 0; grid-template-columns: 1fr 1fr; gap: 0 4rem; align-items: start; }
+    .stage.on:not(.tall) .text > * { grid-column: 2; }
+    .stage.on:not(.tall) dl { margin-top: .6rem; }
+    .stage.on:not(.tall) h1 { grid-column: 1; grid-row: 1 / 5; font-size: clamp(3rem, 5vw, 5.4rem); }
+  }
+  .next { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 clamp(1.4rem, 4vw, 4rem); margin-top: var(--gap); padding: 1.8rem 0; border-block: 1px solid var(--hair); text-decoration: none; }
+  .next .pane { position: relative; width: clamp(5rem, 9vw, 8rem); aspect-ratio: 1 / 1.72; }
+  .next img { filter: grayscale(1) contrast(1.1); transition: filter .8s; }
+  .next:is(:hover, :focus-visible) img { filter: none; }
+  .label { display: block; color: var(--stone); }
+  .next .name { display: block; margin-top: .4rem; font-size: clamp(2.2rem, 1.6rem + 3vw, 4.6rem); transition: translate .6s var(--ease); }
+  .next:hover .name { translate: .5rem 0; }
+  .all { display: flex; flex-wrap: wrap; gap: .4rem 2.4rem; margin-top: 1.2rem; }
+</style>

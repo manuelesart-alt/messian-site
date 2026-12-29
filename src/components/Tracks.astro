@@ -1,25 +1,16 @@
 ---
 import { tracks } from '../lib/content.js';
+import { playerHtml } from '../lib/player.js';
 import { ui, pick } from '../lib/i18n.js';
-const { lang, heading = true } = Astro.props;
+const { lang } = Astro.props;
 const t = ui(lang);
+const rows = await Promise.all(tracks.map((tr) => playerHtml({ ...tr.player, audio: true }, { lang, title: tr.title, note: pick(tr.note, lang) })));
 ---
-{tracks.length > 0 && (
+{rows.length > 0 && (
   <section class="section">
     <div class="wrap">
-      {heading && <h2>{t.music}</h2>}
-      <ul>
-        {tracks.map((tr) => (
-          <li>
-            <a class="track" href={tr.player.href} data-play={`track-${tr.slug}`} data-kind={tr.player.kind} data-src={tr.player.src} data-title={pick(tr.title, lang)} aria-expanded="false" aria-controls={`track-${tr.slug}`} target="_blank" rel="noopener">
-              <svg viewBox="0 0 82 134" aria-hidden="true"><path class="face" d="M41 0 82 67 41 134 0 67Z" /><path class="tri" d="M33 51 54 67 33 83Z" /></svg>
-              <span class="name display">{pick(tr.title, lang)}</span>
-              <span class="note">{pick(tr.note, lang) || tr.player.name}</span>
-            </a>
-            <div class="box" id={`track-${tr.slug}`} hidden data-slot></div>
-          </li>
-        ))}
-      </ul>
+      <h2>{t.music}</h2>
+      <ul>{rows.map((html) => <li set:html={html} />)}</ul>
     </div>
   </section>
 )}
@@ -27,15 +18,4 @@ const t = ui(lang);
   ul { margin-top: 2.4rem; }
   li { border-top: 1px solid var(--hair); }
   li:last-child { border-bottom: 1px solid var(--hair); }
-  .track { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.3rem; padding: 1.15rem 0; text-decoration: none; color: var(--stone); }
-  .track svg { height: 3.4rem; width: auto; transition: transform .5s var(--ease); }
-  .face { fill: none; stroke: var(--white); stroke-width: 2.5; vector-effect: none; transition: fill .3s; }
-  .tri { fill: var(--white); transition: fill .3s; }
-  .name { font-size: clamp(2rem, 1.5rem + 2vw, 3.2rem); transition: translate .6s var(--ease); }
-  .track:hover .face, .track[aria-expanded='true'] .face { fill: var(--white); }
-  .track:hover .tri, .track[aria-expanded='true'] .tri { fill: var(--ink); }
-  .track:hover .name { translate: .5rem 0; }
-  .box { padding-bottom: 1.4rem; }
-  .box :global(iframe) { width: 100%; height: 166px; border: 0; background: var(--coal); }
-  .box :global(audio) { width: 100%; }
 </style>
