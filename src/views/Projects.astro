@@ -1,0 +1,94 @@
+---
+/** Все работы одним списком, как программа концерта. Фильтры это обычные страницы со своими адресами. */
+import Base from '../layouts/Base.astro';
+import { KINDS, works, tracks, game } from '../lib/content.js';
+import { artwork, picture, glow, tone } from '../lib/media.js';
+import { playerHtml } from '../lib/player.js';
+import { ui, pick, typo, link } from '../lib/i18n.js';
+const { lang, kind = '' } = Astro.props;
+const t = ui(lang), path = kind ? `projects/${KINDS[kind]}/` : 'projects/';
+const names = { film: t.films, game: t.games, music: t.music };
+const tabs = [['', t.everything], ...Object.keys(KINDS).map((k) => [k, names[k]])];
+const rows = await Promise.all([
+  ...works.map((w) => ({ kind: w.kind, slug: w.slug, title: w.title, role: w.role, year: w.year, art: () => artwork(w), href: link(lang, `projects/${w.slug}/`) })),
+  { kind: 'game', slug: 'my-game', title: game.title, role: game.facts[0]?.text, tag: t.myGame, art: () => '/public/game/still.webp', own: true, href: link(lang, 'game/') },
+].filter((r) => !kind || r.kind === kind).map(async (r) => {
+  const img = await r.art();
+  return { ...r, pic: await picture(img, r.own ? [480, 960] : [160, 320, 480], 74), light: await glow(img), tone: await tone(img) };
+}));
+const music = !kind || kind === 'music' ? await Promise.all(tracks.map((tr) => playerHtml({ ...tr.player, audio: true }, { lang, title: tr.title, note: pick(tr.note, lang) }))) : [];
+const mine = rows.findIndex((r) => r.slug === 'my-game');
+if (!kind && mine > -1) { const [g] = rows.splice(mine, 1); const after = rows.findLastIndex((r) => r.kind === 'game'); rows.splice(after < 0 ? rows.length : after + 1, 0, g); }
+---
+<Base lang={lang} path={path} title={kind ? `${names[kind]}. ${t.work}` : t.work}>
+  <div class="wrap page">
+    <h1>{t.work}</h1>
+    <nav aria-label={t.work}>
+      {tabs.map(([k, name]) => <a href={link(lang, k ? `projects/${KINDS[k]}/` : 'projects/')} aria-current={k === kind ? 'page' : undefined}><i class="gem"></i><span>{name}</span></a>)}
+    </nav>
+    <ul class="list" data-lit>
+      {rows.map((r) => (
+        <li style={`${r.light ? `--light:url(${r.light});` : ''}--tone:${r.tone ?? 1};view-transition-name:row-${r.slug}`}>
+          <a href={r.href}>
+            <span class="pane" style={`view-transition-name:pane-${r.slug}`}>
+              <span class:list={['glass', { empty: !r.pic }]}>{r.pic && <img class:list={{ own: r.own }} src={r.pic.src} srcset={r.pic.srcset} sizes={r.own ? '(min-width: 60rem) 22rem, 17rem' : '(min-width: 60rem) 9rem, 7rem'} alt="" loading="lazy" decoding="async" />}</span>
+              <svg class="edge" viewBox="0 0 100 180" aria-hidden="true"><path class="line" d="M0 180V100A125 125 0 0 1 50 0A125 125 0 0 1 100 100V180" /></svg>
+            </span>
+            <span class="text">
+              <span class="name display" set:html={typo(r.title, lang)} />
+              {pick(r.role, lang) && <span class="role" set:html={typo(r.role, lang)} />}
+            </span>
+            <span class="year">{r.year || r.tag}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {music.length > 0 && <ul class="tracks">{music.map((html) => <li set:html={html} />)}</ul>}
+  </div>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><clipPath id="small-lancet" clipPathUnits="objectBoundingBox"><path d="M0 1V.5556A1.25 .6944 0 0 1 .5 0A1.25 .6944 0 0 1 1 .5556V1Z" /></clipPath></svg>
+  <script>
+    import { lit } from '../scripts/lit.js';
+    lit(document.querySelector('[data-lit]'));
+  </script>
+</Base>
+<style>
+  .page { padding-top: clamp(7rem, 15vw, 11.5rem); }
+  h1 { font-size: clamp(3.6rem, 2.4rem + 6vw, 8rem); line-height: .94; }
+  nav { display: flex; flex-wrap: wrap; gap: .2rem clamp(1.4rem, 3vw, 2.6rem); margin-top: clamp(1.4rem, 3vw, 2.4rem); }
+  nav a { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; color: var(--stone); text-decoration: none; font-size: 1.15rem; }
+  nav a .gem { width: .45em; opacity: 0; margin-left: calc(-.45em - .6rem); transition: opacity .3s, margin .45s var(--ease); }
+  nav a:hover { color: var(--white); }
+  nav a[aria-current] { color: var(--white); }
+  nav a[aria-current] .gem { opacity: 1; margin-left: 0; }
+  .list { margin-top: clamp(2rem, 4vw, 3.4rem); }
+  .list li { border-top: 1px solid var(--hair); }
+  .list a { position: relative; isolation: isolate; display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: 0 1.4rem; align-items: center; padding: 1.4rem 0; text-decoration: none; color: var(--stone); }
+  .pane { position: relative; grid-row: 1 / 3; aspect-ratio: 1 / 1.8; }
+  .glass { position: absolute; inset: 0; overflow: hidden; clip-path: url(#small-lancet); background: var(--coal); }
+  .glass img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; filter: grayscale(1) brightness(var(--tone)) contrast(1.12); transition: filter .8s ease, transform 1.1s var(--ease); }
+  .glass .own { object-position: 13% 100%; }
+  .edge { position: absolute; inset: -.3rem; width: calc(100% + .6rem); max-width: none; height: calc(100% + .6rem); overflow: visible; opacity: .34; transition: opacity .6s; }
+  .line { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  /* Свет из окна падает на строку */
+  .list a::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: min(66%, 38rem); background: var(--light) center / 100% 100%; filter: blur(2.6rem) saturate(1.3); mask-image: linear-gradient(90deg, transparent, #000 8rem, transparent); opacity: 0; transition: opacity .9s; }
+  .name { display: block; font-size: clamp(2.1rem, 1.5rem + 2.6vw, 4.2rem); line-height: 1; transition: translate .6s var(--ease); }
+  @media (max-width: 23rem) { .name { font-size: 2.03rem; } }
+  .role { display: block; margin-top: .55rem; font-size: 1rem; line-height: 1.4; max-width: 32rem; }
+  .text { align-self: end; }
+  .year { grid-column: 2; align-self: start; margin-top: .45rem; font-size: 1rem; }
+  .list :is(a:hover, a:focus-visible, .on a) img { filter: none; transform: scale(1.04); }
+  .list :is(a:hover, a:focus-visible, .on a) .edge { opacity: 1; }
+  .list :is(a:hover, a:focus-visible, .on a)::before { opacity: .3; }
+  .list :is(a:hover, a:focus-visible, .on a) :is(.role, .year) { color: var(--silver); }
+  .tracks li, .list:last-child li:last-child { border-top: 1px solid var(--hair); }
+  .tracks li:last-child, .list:last-child li:last-child { border-bottom: 1px solid var(--hair); }
+  @media (min-width: 48rem) {
+    .list a { grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: 0 clamp(2rem, 4vw, 4rem); padding: 1.7rem 0; }
+    .pane { grid-row: 1; }
+    .text { align-self: center; }
+    .year { grid-column: 3; align-self: center; margin: 0; }
+    .list a:hover .name { translate: .5rem 0; }
+    .tracks :global(.track) { grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: 0 clamp(2rem, 4vw, 4rem); }
+    .tracks :global(.play) { justify-self: center; }
+  }
+</style>

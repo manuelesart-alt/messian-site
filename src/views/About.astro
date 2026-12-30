@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { about } from '../lib/content.js';
+import { picture } from '../lib/media.js';
+import { rich } from '../lib/html.js';
+import { ui, pick } from '../lib/i18n.js';
+const { lang } = Astro.props;
+const t = ui(lang);
+const pic = await picture(about.portrait, [600, 1000, 1500], 80), body = await rich(about.body, lang);
+---
+<Base lang={lang} path="about/" title={t.about} description={pick(about.intro, lang)}>
+  <div class="page">
+    {pic && <div class="photo"><img src={pic.src} srcset={pic.srcset} sizes="(min-width: 60rem) 52vw, 100vw" width={pic.width} height={pic.height} alt={lang === 'ru' ? 'Портрет Артура Мессиана' : 'Portrait of Arthur Messian'} fetchpriority="high" /></div>}
+    <div class="wrap">
+      <div class="text">
+        <h1>{t.about}</h1>
+        <div class="prose" set:html={body} />
+      </div>
+    </div>
+  </div>
+</Base>
+<style>
+  .page { position: relative; overflow-x: clip; }
+  .photo { height: min(118vw, 84svh); overflow: hidden; mask-image: linear-gradient(rgb(0 0 0 / .12) 3.6rem, #000 8.6rem 62%, transparent); }
+  img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; transform: scale(1.18); transform-origin: 28% 46%; filter: grayscale(1) contrast(1.04); }
+  .text { position: relative; margin-top: -4.4rem; }
+  h1 { font-size: clamp(3.8rem, 2.4rem + 6vw, 8rem); line-height: .94; }
+  .prose { margin-top: 2rem; }
+  .prose :global(> :first-child) { color: var(--white); font: 330 clamp(1.7rem, 1.4rem + 1.1vw, 2.3rem)/1.2 var(--display); }
+  @media (min-width: 60rem) {
+    .page { display: grid; }
+    .page > * { grid-area: 1 / 1; }
+    .photo { position: sticky; top: 0; justify-self: end; width: 58vw; height: 100svh; mask-image: linear-gradient(90deg, transparent, #000 42%), linear-gradient(rgb(0 0 0 / .12) 4rem, #000 11rem 76%, transparent); mask-composite: intersect; }
+    img { transform: none; object-position: 40% 50%; }
+    .text { margin: 0; padding-top: clamp(9rem, 24svh, 17rem); max-width: min(38rem, 44vw); }
+  }
+</style>

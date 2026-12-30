@@ -1,0 +1,58 @@
+---
+import '../styles/global.css';
+import '../styles/content.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../lib/content.js';
+import { LANGS, ui, pick, link, asset } from '../lib/i18n.js';
+// langs: на каких языках эта страница есть, spare: куда ведёт переключатель, если перевода нет
+const { lang = 'ru', path = '', title, description, home = false, image, noindex = false, bare = false, langs = LANGS, spare = '' } = Astro.props;
+const t = ui(lang);
+const abs = (p) => new URL(p, Astro.site).href;
+const full = title ? `${title} · Messian` : `Messian · ${pick(site.role, lang)}`;
+const about = String(description || pick(site.lead, lang)).replace(/\s+/g, ' ').trim();
+const og = abs(image || asset('og.jpg'));
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Messian', alternateName: ['Arthur Messian', 'Артур Мессиан'],
+  jobTitle: pick(site.role, lang), url: abs(link(lang)), sameAs: site.socials.map((s) => s.url),
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Прямо в странице, а не в общем файле стилей: иначе Chrome может показать страницу раньше, чем прочтёт правило, и переход сорвётся */}
+    <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+    <title>{full}</title>
+    <meta name="description" content={about} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={abs(link(lang, path))} />}
+    {!noindex && langs.length > 1 && [...langs.map((l) => [l, l]), ['x-default', 'en']].map(([code, l]) => <link rel="alternate" hreflang={code} href={abs(link(l, path))} />)}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Messian" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={about} />
+    <meta property="og:url" content={abs(link(lang, path))} />
+    <meta property="og:image" content={og} />
+    <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href={asset('icon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    {['display', 'text'].map((f) => <link rel="preload" href={asset(`fonts/${f}-${lang === 'ru' ? 'cyrillic' : 'latin'}.woff2`)} as="font" type="font/woff2" crossorigin />)}
+    {home && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    {!bare && <Header lang={lang} path={path} home={home} other={langs.length > 1 ? path : spare} />}
+    <main id="main"><slot /></main>
+    {!bare && <Footer lang={lang} />}
+    <script>
+      import { players } from '../scripts/player.js';
+      import { images } from '../scripts/images.js';
+      players(); images();
+    </script>
+  </body>
+</html>

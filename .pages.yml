@@ -1,0 +1,353 @@
+# Настройки админки. Вход: https://app.pagescms.org
+# Каждое сохранение в админке это коммит, после него сайт пересобирается сам (1–2 минуты).
+
+i18n:
+  default: ru
+  locales:
+    - { code: ru, label: Русский }
+    - { code: en, label: English }
+
+media:
+  - name: images
+    label: Картинки
+    icon: Image01
+    input: src/media
+    output: /src/media
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 20MB
+  - name: audio
+    label: Аудио
+    icon: Headphones
+    input: public/audio
+    output: /audio
+    extensions: [mp3, m4a, ogg, wav]
+    rename: random
+    maxsize: 20MB
+
+settings:
+  content:
+    merge: true
+  site:
+    url: https://manuelesart-alt.github.io/messian-site
+
+components:
+  # Текст с оформлением: кнопка «Source» показывает HTML
+  html:
+    type: rich-text
+    localized: true
+    options:
+      format: html
+      media: images
+      html:
+        keep: [div, section, details, summary]
+        embeds:
+          providers: [youtube, vimeo, spotify]
+          domains: [w.soundcloud.com, drive.google.com]
+
+content:
+  - name: works
+    label: Проекты
+    icon: Film01
+    type: collection
+    path: src/content/works
+    filename: '{primary}.json'
+    format: json
+    subfolders: false
+    exclude: [.gitkeep]
+    create: { label: Добавить работу }
+    i18n: { scheme: fields }
+    site: { path: '/projects/' }
+    view:
+      primary: title
+      fields: [title, kind, year, order]
+      sort: [order, title, year]
+      search: [title]
+      default: { sort: order, order: asc }
+    fields:
+      - name: title
+        label: Название
+        type: string
+        localized: true
+      - name: kind
+        label: Раздел
+        type: select
+        required: true
+        default: film
+        options:
+          values:
+            - { value: film, label: Кино }
+            - { value: game, label: Игры }
+            - { value: music, label: Музыка }
+      - name: video
+        label: Ссылка на видео или трек
+        description: YouTube, Vimeo, Google Диск или SoundCloud. На сайте появится плеер.
+        type: string
+      - name: vertical
+        label: Видео вертикальное
+        type: boolean
+      - name: year
+        label: Год
+        type: string
+      - name: role
+        label: Моя роль
+        type: string
+        localized: true
+      - name: summary
+        label: Коротко о работе
+        type: text
+        localized: true
+      - name: body
+        label: Подробнее
+        description: Ссылка на видео отдельной строкой превратится в плеер.
+        component: html
+      - name: cover
+        label: Картинка в окне
+        description: Лучше вертикальная, края обрежутся по форме арки. Если пусто, возьмётся кадр из видео.
+        type: image
+        options: { media: images }
+      - name: wide
+        label: Широкая картинка
+        description: Нужна только главной работе, для полосы под её названием на главной. Если пусто, возьмётся кадр из видео.
+        type: image
+        options: { media: images }
+      - name: order
+        label: Порядок
+        description: Чем меньше число, тем выше в списке.
+        type: number
+        default: 50
+      - name: home
+        label: Показывать на главной
+        type: boolean
+      - name: draft
+        label: Черновик, не показывать на сайте
+        type: boolean
+
+  - name: tracks
+    label: Музыка
+    icon: MusicNote01
+    type: collection
+    path: src/content/tracks
+    filename: '{primary}.json'
+    format: json
+    subfolders: false
+    exclude: [.gitkeep]
+    create: { label: Добавить трек }
+    i18n: { scheme: fields }
+    site: { path: '/projects/music/' }
+    view:
+      primary: title
+      fields: [title, url, order]
+      sort: [order, title]
+      search: [title]
+      default: { sort: order, order: asc }
+    fields:
+      - name: title
+        label: Название
+        type: string
+        required: true
+      - name: url
+        label: Ссылка
+        description: SoundCloud, YouTube, Vimeo или Google Диск.
+        type: string
+      - name: file
+        label: Или аудиофайл
+        description: mp3 до 20 МБ. Если файл больше, загрузите его на SoundCloud и вставьте ссылку выше.
+        type: file
+        options: { media: audio }
+      - name: note
+        label: Подпись
+        description: 'Например: жанр, год, роль.'
+        type: string
+        localized: true
+      - name: order
+        label: Порядок
+        description: Чем меньше число, тем выше в списке.
+        type: number
+        default: 50
+      - name: draft
+        label: Черновик, не показывать на сайте
+        type: boolean
+
+  - name: articles
+    label: Статьи
+    icon: News01
+    type: collection
+    path: src/content/articles
+    filename: '{primary}.json'
+    format: json
+    subfolders: false
+    exclude: [.gitkeep]
+    create: { label: Написать статью }
+    i18n: { scheme: fields }
+    site: { path: '/articles/' }
+    view:
+      primary: title
+      fields: [title, date]
+      sort: [date, title]
+      search: [title]
+      default: { sort: date, order: desc }
+    fields:
+      - name: title
+        label: Заголовок
+        description: Статья появится на том языке, на котором заполнены заголовок и текст.
+        type: string
+        localized: true
+      - name: date
+        label: Дата
+        type: date
+      - name: summary
+        label: Коротко о чём
+        type: text
+        localized: true
+      - name: body
+        label: Текст
+        description: Ссылка на видео отдельной строкой превратится в плеер.
+        component: html
+      - name: cover
+        label: Картинка
+        type: image
+        options: { media: images }
+      - name: draft
+        label: Черновик, не показывать на сайте
+        type: boolean
+
+  - name: pages
+    label: Страницы
+    type: group
+    items:
+      - name: home
+        label: Главная и контакты
+        icon: Home01
+        type: file
+        path: src/content/site.json
+        i18n: { scheme: fields }
+        operations: { delete: false, rename: false }
+        site: { path: / }
+        fields:
+          - name: role
+            label: Кто я
+            type: string
+            localized: true
+          - name: lead
+            label: Коротко обо мне
+            type: text
+            localized: true
+          - name: feature
+            label: Главная работа
+            description: Она стоит сразу под первым экраном, на неё ведёт большая кнопка.
+            type: reference
+            options:
+              collection: works
+              value: '{basename}'
+              label: '{primary}'
+              search: fields.title
+          - name: services
+            label: Чем занимаюсь
+            type: object
+            list: { collapsible: { collapsed: true, summary: '{index}' } }
+            fields:
+              - name: title
+                label: Название
+                type: string
+                localized: true
+              - name: text
+                label: Описание
+                type: text
+                localized: true
+          - name: email
+            label: Почта
+            type: string
+          - name: socials
+            label: Соцсети
+            type: object
+            list: { collapsible: { collapsed: true, summary: '{name}' } }
+            fields:
+              - name: name
+                label: Название
+                type: string
+              - name: url
+                label: Ссылка
+                type: string
+
+      - name: about
+        label: Обо мне
+        icon: User
+        type: file
+        path: src/content/pages/about.json
+        i18n: { scheme: fields }
+        operations: { delete: false, rename: false }
+        site: { path: /about/ }
+        fields:
+          - name: portrait
+            label: Портрет
+            description: На сайте он всегда чёрно-белый.
+            type: image
+            options: { media: images }
+          - name: intro
+            label: Коротко, для главной
+            type: text
+            localized: true
+          - name: body
+            label: Текст страницы
+            component: html
+
+      - name: game
+        label: Моя игра
+        icon: GameController01
+        type: file
+        path: src/content/pages/game.json
+        i18n: { scheme: fields }
+        operations: { delete: false, rename: false }
+        site: { path: /game/ }
+        fields:
+          - name: title
+            label: Заголовок
+            type: string
+            localized: true
+          - name: tagline
+            label: Подпись
+            type: text
+            localized: true
+          - name: scenes
+            label: Реплики проводницы
+            description: Появляются в её диалоговом окне по очереди, пока камера едет по сцене. Лучше до 120 знаков.
+            type: object
+            list: { collapsible: { collapsed: true, summary: '{index}' } }
+            fields:
+              - name: text
+                label: Реплика
+                type: text
+                localized: true
+          - name: facts
+            label: Факты под сценой
+            type: object
+            list: { collapsible: { collapsed: true, summary: '{index}' } }
+            fields:
+              - name: title
+                label: Название
+                type: string
+                localized: true
+              - name: text
+                label: Описание
+                type: text
+                localized: true
+          - name: demos
+            label: Музыка из игры
+            description: Раздел появится на странице вместе с первой записью.
+            type: object
+            list: { collapsible: { collapsed: true, summary: '{index}' } }
+            fields:
+              - name: title
+                label: Название
+                type: string
+                localized: true
+              - name: url
+                label: Ссылка
+                description: SoundCloud, YouTube, Vimeo или Google Диск.
+                type: string
+              - name: file
+                label: Или аудиофайл
+                description: mp3 до 20 МБ.
+                type: file
+                options: { media: audio }

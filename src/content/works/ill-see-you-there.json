@@ -1,0 +1,24 @@
+{
+  "title": {
+    "ru": "I’ll See You There",
+    "en": "I’ll See You There"
+  },
+  "kind": "film",
+  "order": 6,
+  "home": true,
+  "year": "2020",
+  "role": {
+    "ru": "Музыка и сведение",
+    "en": "Music and mix"
+  },
+  "summary": {
+    "ru": "Фильм, США. Режиссёр Морис Зингман.",
+    "en": "A film, USA. Directed by Moris Zingman."
+  },
+  "video": "https://drive.google.com/file/d/1V5Yz-mxRi3TNZfYdJPTm57V2R8Hdyi9w/view",
+  "cover": "/src/media/ill-see-you-there.jpg",
+  "body": {
+    "ru": "",
+    "en": ""
+  }
+}

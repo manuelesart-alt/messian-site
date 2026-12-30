@@ -1,0 +1,24 @@
+{
+  "title": {
+    "ru": "El Topo",
+    "en": "El Topo"
+  },
+  "kind": "film",
+  "order": 2,
+  "home": true,
+  "year": "2023",
+  "role": {
+    "ru": "Композитор, продюсер записи",
+    "en": "Composer, recording producer"
+  },
+  "summary": {
+    "ru": "Своя музыка к сцене дуэли из фильма Алехандро Ходоровски. Записана с оркестром на Мосфильме.",
+    "en": "An original score for the duel scene from Alejandro Jodorowsky's film, recorded with orchestra at Mosfilm."
+  },
+  "video": "https://drive.google.com/file/d/1Sl-79jnJjJJj5XViuNa_4719q6V6yVcu/view",
+  "cover": "/src/media/el-topo.jpg",
+  "body": {
+    "ru": "<p>Независимая некоммерческая работа.</p>",
+    "en": "<p>An independent, non-commercial project.</p>"
+  }
+}

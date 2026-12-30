@@ -1,0 +1,24 @@
+{
+  "title": {
+    "ru": "На мельнице",
+    "en": "At the Mill"
+  },
+  "kind": "film",
+  "order": 4,
+  "home": true,
+  "year": "2026",
+  "role": {
+    "ru": "Композитор, звук на площадке, диалоги, саунд-дизайн, сведение",
+    "en": "Composer, production sound, dialogue, sound design, mix"
+  },
+  "summary": {
+    "ru": "Короткометражный фильм по рассказу А. П. Чехова. Режиссёр Юлия Каткова.",
+    "en": "A short film after Anton Chekhov. Directed by Yulia Katkova."
+  },
+  "video": "https://drive.google.com/file/d/1AdUkvdEESH69n8SPTRkzsZF4Fm0FZVbt/view",
+  "cover": "/src/media/at-the-mill.jpg",
+  "body": {
+    "ru": "<p>Звук делала команда из двух человек.</p>",
+    "en": "<p>The sound was made by a team of two.</p>"
+  }
+}

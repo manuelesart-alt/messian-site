@@ -1,0 +1,26 @@
+---
+/** GitHub Pages отдаёт одну такую страницу на весь сайт, поэтому она сразу на двух языках. */
+import Base from '../layouts/Base.astro';
+import { LANGS, ui, link } from '../lib/i18n.js';
+---
+<Base lang="ru" title={ui('ru').notFound} noindex bare>
+  <div class="page wrap">
+    <svg viewBox="0 0 100 172" aria-hidden="true"><path d="M0 172V100A125 125 0 0 1 50 0A125 125 0 0 1 100 100V172" /><path class="gems" d="M0 166l3 5l-3 5l-3-5ZM100 166l3 5l-3 5l-3-5ZM50 74l8.2 13.4l-8.2 13.4l-8.2-13.4Z" /></svg>
+    <div class="langs">
+      {LANGS.map((l, i) => {
+        const T = i ? 'h2' : 'h1', t = ui(l);
+        return <section lang={l}><T class="display">{t.notFound}</T><p>{t.lost}</p><a class="more" href={link(l)}><span>{t.home}</span><i class="gem"></i></a></section>;
+      })}
+    </div>
+  </div>
+</Base>
+<style>
+  .page { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 3.4rem; padding-block: 4rem; }
+  svg { height: min(40svh, 22rem); overflow: visible; fill: none; stroke: #55565c; }
+  path { vector-effect: non-scaling-stroke; }
+  .gems { fill: #55565c; stroke: none; }
+  .langs { display: grid; gap: 2.6rem 5rem; }
+  section > :first-child { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem); line-height: 1; }
+  p { margin: .9rem 0 .5rem; max-width: 24rem; color: var(--stone); }
+  @media (min-width: 60rem) { .langs { grid-template-columns: 1fr 1fr; } }
+</style>

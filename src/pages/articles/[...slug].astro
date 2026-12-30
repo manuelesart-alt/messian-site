@@ -1,0 +1,12 @@
+---
+import Articles from '../../views/Articles.astro';
+import Article from '../../views/Article.astro';
+import { articlesIn } from '../../lib/content.js';
+// Раздел появляется вместе с первой статьёй на этом языке
+export const getStaticPaths = () => {
+  const list = articlesIn('ru');
+  return list.length ? [{ params: { slug: undefined } }, ...list.map((a) => ({ params: { slug: a.slug } }))] : [];
+};
+const { slug } = Astro.params;
+---
+{slug ? <Article lang="ru" slug={slug} /> : <Articles lang="ru" />}

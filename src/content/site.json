@@ -1,0 +1,72 @@
+{
+  "role": {
+    "ru": "Композитор и саунд-дизайнер",
+    "en": "Composer and sound designer"
+  },
+  "lead": {
+    "ru": "Пишу оркестровую и электронную музыку, делаю звук для кино и игр.",
+    "en": "I write orchestral and electronic music and make sound for film and games."
+  },
+  "feature": "argent-dawn",
+  "services": [
+    {
+      "title": {
+        "ru": "Музыка",
+        "en": "Music"
+      },
+      "text": {
+        "ru": "Композиция и производство: от нот и цифрового оркестра до записи живых инструментов. Оркестровая и электронно-инструментальная музыка.",
+        "en": "Composition and production, from the score and orchestral programming to recording live players. Orchestral and hybrid electronic music."
+      }
+    },
+    {
+      "title": {
+        "ru": "Звук для кино и медиа",
+        "en": "Sound for film and media"
+      },
+      "text": {
+        "ru": "Весь постпродакшн: диалоги, звуковая среда, саунд-дизайн и финальное сведение.",
+        "en": "Full post-production: dialogue, ambience, sound design and the final mix."
+      }
+    },
+    {
+      "title": {
+        "ru": "Звук на площадке",
+        "en": "Production sound"
+      },
+      "text": {
+        "ru": "Запись диалогов и звуковой среды во время съёмок.",
+        "en": "Recording dialogue and ambience on set."
+      }
+    },
+    {
+      "title": {
+        "ru": "Работа с артистами",
+        "en": "Work with artists"
+      },
+      "text": {
+        "ru": "Постпродакшн для певцов, музыкантов и инструменталистов, которые издаются на стримингах.",
+        "en": "Post-production for singers, musicians and instrumentalists who publish on streaming services."
+      }
+    }
+  ],
+  "email": "manuelesart@gmail.com",
+  "socials": [
+    {
+      "name": "Telegram",
+      "url": "https://t.me/wivartli"
+    },
+    {
+      "name": "Instagram",
+      "url": "https://instagram.com/messian_art"
+    },
+    {
+      "name": "YouTube",
+      "url": "https://www.youtube.com/@art_messian"
+    },
+    {
+      "name": "SoundCloud",
+      "url": "https://soundcloud.com/messian_art"
+    }
+  ]
+}

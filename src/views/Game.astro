@@ -1,0 +1,154 @@
+---
+import Base from '../layouts/Base.astro';
+import { game } from '../lib/content.js';
+import { playerHtml } from '../lib/player.js';
+import { ui, pick, typo, asset } from '../lib/i18n.js';
+const { lang } = Astro.props;
+const t = ui(lang);
+const demos = await Promise.all(game.demos.map((d) => playerHtml({ ...d.player, audio: true }, { lang, title: d.title })));
+const lines = game.scenes.map((s) => typo(s.text, lang)).filter(Boolean);
+// хвостик облачка к окну проводницы, по строкам пикселей: начало контура, его длина
+const tail = [[0, 12], [1, 2], [3, 2], [5, 1], [6, 2], [8, 1], [9, 1], [10, 2]];
+const heroes = [{ name: t.knight, src: 'game/knight-front.webp', w: 110, h: 256 }, { name: t.guide, src: 'game/guide.webp', w: 123, h: 254 }];
+---
+<Base lang={lang} path="game/" title={pick(game.title, lang)} description={`${pick(game.title, lang)}. ${pick(game.tagline, lang)}`} image={asset('og-game.jpg')}>
+  <script is:inline slot="head">document.documentElement.classList.add('js')</script>
+  <section class="tale" data-journey data-base={asset('game/')} data-flat={asset('game/still.webp')}>
+    <div class="screen" aria-hidden="true">
+      <img src={asset('game/first.webp')} alt="" fetchpriority="high" />
+      <canvas></canvas>
+    </div>
+    <div class="steps">
+      <div class="step first" data-step>
+        <div class="words">
+          <h1 set:html={typo(game.title, lang)} />
+          <p set:html={typo(game.tagline, lang)} />
+        </div>
+      </div>
+      {lines.map(() => <div class="step" data-step></div>)}
+    </div>
+    {lines.length > 0 && (
+      <div class="talk" data-talk>
+        <div class="bust" aria-hidden="true"><canvas width="88" height="143"></canvas><noscript><img src={asset('game/guide-window.webp')} width="264" height="429" alt="" /></noscript></div>
+        <div class="box">
+          <svg class="tail" viewBox="0 0 13 8" aria-hidden="true">{tail.map(([x, w], y) => <Fragment>{y > 0 && y < 7 && <rect x={x + w} y={y} width={13 - x - w} height="1" />}<rect class="rim" x={x} y={y} width={w} height="1" /></Fragment>)}</svg>
+          <p class="who">{t.guide}</p>
+          <div class="lines">{lines.map((html) => <p data-line set:html={html} />)}</div>
+          <button type="button" aria-label={t.further}><svg viewBox="0 0 7 11" aria-hidden="true"><path d="M3 0h1v2h1v2h1v1h1v1H6v1H5v2H4v2H3V9H2V7H1V6H0V5h1V4h1V2h1z" /></svg></button>
+        </div>
+      </div>
+    )}
+  </section>
+
+  <section class="duo" data-duo>
+    <canvas aria-hidden="true"></canvas>
+    <h2>{t.heroes}</h2>
+    <div class="pair">
+      {heroes.map((h) => (
+        <figure><div class="spot" data-hero={asset(h.src)}><img src={asset(h.src)} width={h.w} height={h.h} alt={h.name} loading="lazy" /></div><figcaption class="display">{h.name}</figcaption></figure>
+      ))}
+    </div>
+  </section>
+
+  {demos.length > 0 && (
+    <section class="section"><div class="wrap"><h2>{t.demos}</h2>
+      <ul class="demos">{demos.map((html) => <li set:html={html} />)}</ul>
+    </div></section>
+  )}
+
+  <section class="section"><div class="wrap facts">
+    {game.facts.map((f) => <div><h3>{pick(f.title, lang)}</h3><p set:html={typo(f.text, lang)} /></div>)}
+  </div></section>
+  <script>
+    const tale = document.querySelector('[data-journey]'), pair = document.querySelector('[data-duo]');
+    // three.js нужен только здесь и загружается после рассказа
+    import('../scripts/journey.js').then((m) => m.journey(tale)).catch(() => document.documentElement.classList.remove('js'));
+    new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); import('../scripts/duo.js').then((m) => m.duo(pair)); } }, { rootMargin: '60%' }).observe(pair);
+  </script>
+</Base>
+<style>
+  @font-face { font-family: Pixel; src: url('/fonts/pixel-cyrillic.woff2') format('woff2'); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: Pixel; src: url('/fonts/pixel-latin.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  .tale { display: grid; background: #060d16; }
+  .tale > * { grid-area: 1 / 1; min-width: 0; }
+  .steps { overflow-x: clip; }
+  .screen { position: sticky; top: 0; align-self: start; height: 100vh; height: 100lvh; overflow: hidden; container-type: size; }
+  .screen > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* неподвижный кадр стоит ровно там же, где первый кадр камеры из journey.js, поэтому живая сцена проступает без скачка */
+  .screen img { object-fit: cover; object-position: max(100cqw - 177.78cqh, 50cqw - 133.33cqh) 0; }
+  @media (min-aspect-ratio: 21 / 20) {
+    .screen img { max-width: none; inset: -1.49cqh auto auto min(0px, max(100cqw - 271.2cqh, 66cqw - 199.15cqh)); width: max(271.2cqh, 100cqw); height: max(152.55cqh, 56.25cqw); object-position: 0 0; }
+  }
+  /* без WebGL: вся сцена над диалоговым окном, проявляется вместе с рассказом */
+  .screen .whole { inset: 0; width: 100%; height: calc(100% - (100lvh - 100svh) - var(--talk, 0px) + 1.5rem); object-position: 13% 100%; opacity: 0; mask-image: linear-gradient(#000 80%, transparent); }
+  [data-shot] .screen img { transition: opacity 1s, object-position 1.8s var(--ease); }
+  [data-shot='1'] .screen img:not(.whole), [data-shot='2'] .screen img:not(.whole) { opacity: 0; }
+  [data-shot='1'] .screen .whole, [data-shot='2'] .screen .whole { opacity: 1; }
+  [data-shot='2'] .screen .whole { object-position: 87% 0; }
+  .screen canvas { opacity: 0; transition: opacity .9s; }
+  .ready .screen canvas { opacity: 1; }
+  .screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(4 9 16 / .5), transparent 22%, transparent 72%, rgb(4 9 16 / .55)); }
+  .step { min-height: 135svh; }
+  .first, .step:last-child { min-height: 100svh; }
+  .first { display: grid; align-items: end; padding: 0 var(--gutter) 13svh; pointer-events: none; }
+  .words { position: relative; isolation: isolate; justify-self: start; max-width: 48rem; color: var(--white); text-shadow: 0 0 1.2rem rgb(4 9 16 / .8), 0 0 .35rem rgb(4 9 16 / .55); }
+  .words::before { content: ''; position: absolute; inset: -4.5rem -6rem; z-index: -1; background: radial-gradient(50% 50%, rgb(4 9 16 / .6), rgb(4 9 16 / .34) 50%, transparent); }
+  .words p { margin-top: 1.1rem; font-size: 1.2rem; max-width: 24rem; color: #dfe4ea; }
+  h1 { font-size: clamp(3.4rem, 2.2rem + 5.2vw, 7rem); line-height: .96; }
+  @media (max-aspect-ratio: 21 / 20) { .first { padding-bottom: 11svh; } }
+
+  /* Диалоговое окно в пикселях игры. --k: один пиксель рисунка и шрифта, --p: толщина рамки, целая, чтобы линии были чёткими */
+  .talk { --k: clamp(1.05px, min(.2vw + .55px, .2svh + .18px), 12px); --p: 2px; --p: max(1px, round(var(--k), 1px)); --rim: #7d8ca6; --deep: #0a121f;
+    position: sticky; bottom: 0; align-self: end; justify-self: center; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--p) * 11); align-items: end;
+    width: min(100% - 1.5rem, var(--k) * 400); padding-bottom: calc(var(--k) * 8); }
+  .talk::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--k) * -30) -50vw 0; background: linear-gradient(transparent, rgb(3 7 13 / .8) 55%); pointer-events: none; }
+  .bust { width: calc(var(--k) * 88); aspect-ratio: 88 / 143; filter: drop-shadow(0 0 calc(var(--k) * 14) rgb(255 150 60 / .22)); }
+  .bust > * { width: 100%; height: 100%; }
+  .box { position: relative; isolation: isolate; margin: var(--p); padding: calc(var(--k) * 6) calc(var(--k) * 9) calc(var(--k) * 8); color: #e9edf4;
+    font: 400 calc(var(--k) * 17) / 1.12 Pixel, monospace; font-kerning: none; font-variant-ligatures: none; -webkit-font-smoothing: auto; }
+  /* облачко: контур и заливка с одинаковыми ступенчатыми углами */
+  .box::before, .box::after { content: ''; position: absolute; z-index: -1; inset: calc(var(--p) * -1); background: var(--rim); --a: var(--p); --b: calc(var(--p) * 3); --c: calc(100% - var(--p)); --d: calc(100% - var(--p) * 3);
+    clip-path: polygon(0 var(--b), var(--a) var(--b), var(--a) var(--a), var(--b) var(--a), var(--b) 0, var(--d) 0, var(--d) var(--a), var(--c) var(--a), var(--c) var(--b), 100% var(--b), 100% var(--d), var(--c) var(--d), var(--c) var(--c), var(--d) var(--c), var(--d) 100%, var(--b) 100%, var(--b) var(--c), var(--a) var(--c), var(--a) var(--d), 0 var(--d)); }
+  .box::after { inset: 0; background: var(--deep); }
+  .tail { position: absolute; right: 100%; bottom: calc(var(--k) * 52); width: calc(var(--p) * 13); height: calc(var(--p) * 8); margin-right: calc(var(--p) * -1); fill: var(--deep); shape-rendering: crispEdges; }
+  .tail .rim { fill: var(--rim); }
+  .who { color: #eba9a5; }
+  .lines { display: grid; margin-top: calc(var(--k) * 2); }
+  .lines p { text-wrap: wrap; }
+  .box button { position: absolute; right: 0; bottom: 0; display: grid; place-items: end; width: 2.75rem; height: 2.75rem; padding: calc(var(--k) * 4); color: #eba9a5; }
+  .box button svg { width: calc(var(--p) * 7); height: calc(var(--p) * 11); fill: currentColor; shape-rendering: crispEdges; }
+  :global(.js) .talk { cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; opacity: 0; translate: 0 1.6rem; pointer-events: none; transition: opacity .35s, translate .5s var(--ease); }
+  :global(.js) .talk.open { opacity: 1; translate: none; pointer-events: auto; }
+  :global(.js) .lines p { grid-area: 1 / 1; opacity: 0; }
+  :global(.js) .lines p.on { opacity: 1; }
+  .talk :global(.rest) { color: transparent; }
+  .talk:not(.open) button { visibility: hidden; }
+  .open button svg { animation: blink 1.1s steps(1) infinite; }
+  .typing button svg { visibility: hidden; }
+  @keyframes blink { 50% { opacity: .2; } }
+  @media (hover: hover) { .box button:hover { color: #fff; } }
+  /* без скриптов: весь рассказ сразу под заголовком */
+  :global(html:not(.js)) .step + .step { display: none; }
+  :global(html:not(.js)) .tale { grid-template-rows: auto auto; }
+  :global(html:not(.js)) .lines { gap: .6em; }
+  :global(html:not(.js)) .talk { grid-area: 2 / 1; position: relative; padding-block: 3rem; }
+  @media (max-width: 21rem) { .box { padding-inline: calc(var(--k) * 6); } }
+
+  .duo { position: relative; padding: var(--gap) var(--gutter) 3.5rem; text-align: center; background: linear-gradient(#060d16, var(--ink) 34%); overflow: clip; touch-action: pan-y; }
+  .duo canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mask-image: linear-gradient(#000 82%, transparent); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; max-width: 62rem; margin: 2rem auto 0; }
+  .spot { display: grid; place-items: end center; height: clamp(17rem, 62svh, 40rem); }
+  .spot img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; }
+  .duo:global(.lit) .spot img { opacity: 0; }
+  figcaption { position: relative; margin-top: 2.6rem; font-size: 2.1rem; color: var(--white); }
+
+  .facts { display: grid; gap: 2.6rem clamp(1.6rem, 4vw, 4rem); }
+  .facts > div { position: relative; padding: 0 0 1.6rem 1.7rem; }
+  .facts > div::before { content: ''; position: absolute; left: .32rem; top: .3rem; bottom: .8rem; width: 1px; background: linear-gradient(transparent, rgb(255 255 255 / .55) 30%); }
+  .facts > div::after { content: ''; position: absolute; left: 0; bottom: 0; width: .65rem; aspect-ratio: 41 / 67; background: var(--white); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .facts p { margin-top: .9rem; max-width: 24rem; }
+  @media (min-width: 52rem) { .facts { grid-template-columns: repeat(3, 1fr); } .facts > div { min-height: 13rem; } }
+  .demos { margin-top: 2.4rem; }
+  .demos li { border-top: 1px solid var(--hair); }
+  .demos li:last-child { border-bottom: 1px solid var(--hair); }
+</style>

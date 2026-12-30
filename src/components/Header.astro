@@ -1,0 +1,35 @@
+---
+import Arch from './Arch.astro';
+import { articlesIn } from '../lib/content.js';
+import { ui, link } from '../lib/i18n.js';
+const { lang, path = '', home = false, other: to = path } = Astro.props;
+const t = ui(lang), other = lang === 'ru' ? 'en' : 'ru';
+const items = [['projects/', t.work], ...(articlesIn(lang).length ? [['articles/', t.articles]] : []), ['about/', t.about]];
+---
+<header class:list={['top', { home, four: items.length > 2 }]}>
+  <a class="mark" href={link(lang)} aria-label={`Messian. ${t.home}`} aria-current={home ? 'page' : undefined}><Arch size="2.6rem" /></a>
+  <nav aria-label={t.menu}>
+    {items.map(([url, name]) => <a href={link(lang, url)} aria-current={path.startsWith(url) ? 'page' : undefined}>{name}</a>)}
+    <a href="#contact">{t.contact}</a>
+  </nav>
+  <a class="lang" href={link(other, to)} hreflang={other} lang={other} aria-label={`${other.toUpperCase()}, ${t.otherLang}`} data-lang={other}>{other.toUpperCase()}</a>
+</header>
+<style>
+  .top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.4rem); padding: clamp(.75rem, 2vw, 1.6rem) var(--gutter); }
+  .mark { display: flex; flex: none; margin-right: auto; color: var(--white); padding: .2rem; }
+  nav { display: flex; gap: clamp(1rem, 2.4vw, 2.4rem); }
+  nav a, .lang { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--silver); text-decoration: none; white-space: nowrap; }
+  nav a[aria-current] { color: var(--white); text-decoration: underline; }
+  .lang { color: var(--stone); padding-inline: .3rem; margin-right: -.3rem; }
+  nav a:hover, .lang:hover { color: var(--white); }
+  /* На главной логотип и так во весь экран */
+  .home .mark { display: none; }
+  .home nav { margin-right: auto; }
+  @media (min-width: 48rem) { .home nav { margin-right: 0; margin-left: auto; } }
+  @media (max-width: 24rem) { .top, nav { gap: .85rem; } nav a, .lang { font-size: 1rem; } }
+  @media (max-width: 21.5rem) { .top { padding-inline: .9rem; } .top, nav { gap: .55rem; } nav a, .lang { font-size: .92rem; } }
+  /* Со статьями в меню четыре пункта: на узком телефоне они стоят теснее, на самом узком контакты остаются внизу страницы */
+  @media (max-width: 27rem) { .four { padding-inline: .9rem; } .four, .four nav { gap: .62rem; } .four :is(nav a, .lang) { font-size: .94rem; } }
+  @media (max-width: 23.6rem) { .four, .four nav { gap: .5rem; } .four :is(nav a, .lang) { font-size: .87rem; } }
+  @media (max-width: 21.5rem) { .four nav a[href='#contact'] { display: none; } }
+</style>

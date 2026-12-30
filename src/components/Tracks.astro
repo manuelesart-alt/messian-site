@@ -1,0 +1,21 @@
+---
+import { tracks } from '../lib/content.js';
+import { playerHtml } from '../lib/player.js';
+import { ui, pick } from '../lib/i18n.js';
+const { lang } = Astro.props;
+const t = ui(lang);
+const rows = await Promise.all(tracks.map((tr) => playerHtml({ ...tr.player, audio: true }, { lang, title: tr.title, note: pick(tr.note, lang) })));
+---
+{rows.length > 0 && (
+  <section class="section">
+    <div class="wrap">
+      <h2>{t.music}</h2>
+      <ul>{rows.map((html) => <li set:html={html} />)}</ul>
+    </div>
+  </section>
+)}
+<style>
+  ul { margin-top: 2.4rem; }
+  li { border-top: 1px solid var(--hair); }
+  li:last-child { border-bottom: 1px solid var(--hair); }
+</style>
