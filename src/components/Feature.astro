@@ -6,12 +6,12 @@ import { GEM, playAttrs } from '../lib/player.js';
 import { ui, pick, typo } from '../lib/i18n.js';
 const { lang } = Astro.props;
 const t = ui(lang);
-const title = pick(work?.title, lang), still = work && (await picture(await artwork(work, true), [800, 1400, 2200], 72));
+const title = pick(work?.title, lang), still = work && (await picture(await artwork(work, true), [800, 1400, 2200, 3840], 72));
 ---
 {work && <section id="feature" class="lead section">
   <h2 class="name" style={`--n:${Math.max(11, title.length)}`}>{title}</h2>
   <div class="sky" data-player>
-    {still && <img src={still.src} srcset={still.srcset} sizes="100vw" width={still.width} height={still.height} alt="" loading="lazy" decoding="async" />}
+    {still && <img src={still.src} srcset={still.srcset} sizes={`max(100vw, ${Math.ceil(20 * still.width / still.height)}rem)`} width={still.width} height={still.height} alt="" loading="lazy" decoding="async" />}
     {work.player?.src && <a class="note" {...playAttrs(work.player, title)}><Fragment set:html={GEM} /><span class="vh">{t.play} {title}</span></a>}
     <div class="slot" data-slot></div>
   </div>
@@ -27,15 +27,15 @@ const title = pick(work?.title, lang), still = work && (await picture(await artw
   .lead { text-align: center; scroll-margin-top: calc(var(--gap) * -.55); }
   /* Рассвет поднимается из-за линии горизонта и освещает буквы снизу */
   .name { position: relative; z-index: 1; font-size: min(19.6vw, 215vw / var(--n), 21rem); white-space: nowrap; line-height: .86; font-weight: 300; padding-bottom: .25em; margin-bottom: -.292em; color: transparent; background: linear-gradient(#48484c 10%, #a9aaae 46%, #fff 71%, #fff 74%, #8e8f94); background-clip: text; -webkit-background-clip: text; pointer-events: none; }
-  .sky { position: relative; display: grid; grid-template: 100% / 100%; place-items: center; height: clamp(17rem, 46vw, 34rem); overflow: clip;
+  .sky { position: relative; display: grid; grid-template: 100% / 100%; place-items: center; height: max(20rem, min(50vw, 84svh)); overflow: clip;
     background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75) 30% 70%, transparent) top / 100% 1px no-repeat, radial-gradient(58% 80% at 50% 0, rgb(236 239 246 / .56), rgb(170 173 182 / .2) 45%, transparent 100%); }
   .sky > * { grid-area: 1 / 1; }
-  .sky img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08) brightness(.82); mask-image: linear-gradient(transparent, #000 26%, #000 70%, transparent); }
+  .sky img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 30%; filter: grayscale(1) contrast(1.08) brightness(.82); mask-image: linear-gradient(transparent, #000 20%, #000 82%, transparent); }
   .note { display: block; position: relative; padding: 1.5rem; }
   .note :global(.play) { height: clamp(7rem, 13vw, 10rem); transition: transform .7s var(--ease); }
   .note:hover :global(.play) { transform: scale(1.09); }
   .slot { display: none; }
-  .sky.on { height: auto; aspect-ratio: 16 / 9; width: min(100%, 78rem, 84svh * 16 / 9); margin-inline: auto; background: #000; }
+  .sky.on { height: auto; aspect-ratio: 16 / 9; width: min(100%, 84svh * 16 / 9); margin-inline: auto; background: #000; }
   .sky.on .slot { display: block; width: 100%; height: 100%; }
   .sky.on .slot :global(*) { width: 100%; height: 100%; border: 0; }
   .sky.on :is(.note, img) { display: none; }
