@@ -12,4 +12,9 @@ export function lit(list, sideways = false) {
   const ask = () => { wait ||= requestAnimationFrame(light); };
   for (const x of [list, window]) x.addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask); light();
+  // окна за краем ряда браузер начал бы грузить только после листания: просим их, когда ряд уже близко
+  if (sideways) new IntersectionObserver((seen, eye) => {
+    if (!seen.some((x) => x.isIntersecting)) return;
+    eye.disconnect(); for (const img of list.querySelectorAll('img')) img.loading = 'eager';
+  }, { rootMargin: '100% 0px' }).observe(list);
 }
