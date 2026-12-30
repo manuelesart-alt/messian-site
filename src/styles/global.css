@@ -23,7 +23,7 @@
 /* До 1920 px обычный размер, дальше страница растёт целиком: на 4К пропорции те же */
 html { font-size: max(100%, min(.8333vw, 1.6vh)); background: var(--ink); -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: #3a3a3e var(--ink); }
 main { overflow-x: clip; }
-body { margin: 0; background: var(--ink); color: var(--silver); font: 400 1.0625rem/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { margin: 0; background: var(--ink); color: var(--silver); font: 400 1.0625rem/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; overflow-wrap: break-word; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, svg, canvas, iframe, video { display: block; max-width: 100%; }
@@ -35,8 +35,8 @@ a:hover { color: var(--white); text-decoration-color: currentColor; }
 ::selection { background: var(--white); color: var(--ink); }
 
 h1, h2, h3, .display { font-family: var(--display); font-weight: 330; color: var(--white); line-height: 1; letter-spacing: -.004em; text-wrap: balance; }
-/* Очень длинное слово переносится, а не уезжает за край экрана */
-h1, h2, h3, .display, dd, .role { overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 5 5; -webkit-hyphenate-limit-before: 7; -webkit-hyphenate-limit-after: 7; }
+/* Очень длинное слово в заголовке переносится со знаком переноса, а не уезжает за край */
+h1, h2, h3, .display, dd, .role { hyphens: auto; hyphenate-limit-chars: 14 5 5; -webkit-hyphenate-limit-before: 7; -webkit-hyphenate-limit-after: 7; }
 h2 { font-size: clamp(3rem, 2.1rem + 4vw, 5.5rem); }
 h3 { font-size: clamp(1.9rem, 1.6rem + 1vw, 2.5rem); line-height: 1.05; }
 p { text-wrap: pretty; }

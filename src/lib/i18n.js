@@ -41,10 +41,10 @@ export function glue(text) {
     .replace(/([А-ЯЁA-Z]\.)\s+(?=[А-ЯЁA-Z])/gu, '$1\u00a0').replace(/\s+([—–])/g, '\u00a0$1');
 }
 
-/** Текст для разметки: экранирован, с аккуратными переносами, «саунд-дизайн» не рвётся. */
+/** Текст для разметки: экранирован, с аккуратными переносами. «Саунд-дизайн» не рвётся, слова длиннее переносятся по дефису. */
 export function typo(value, lang) {
   return glue(esc(pick(value, lang)).trim()).replace(/\n+/g, '<br>')
-    .replace(/[\p{L}\d]+(?:-[\p{L}\d]+)+[,.;:]?/gu, '<span class="nb">$&</span>');
+    .replace(/[\p{L}\d]+(?:-[\p{L}\d]+)+[,.;:]?/gu, (word) => (word.length > 18 ? word : `<span class="nb">${word}</span>`));
 }
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
